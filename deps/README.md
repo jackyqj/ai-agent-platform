@@ -52,5 +52,5 @@ DSH 发布稳定版（接口冻结、npm 安装形态）后，adapter 重新打�
 - 凭据 Provider：`cd dsh-source && pnpm vitest run packages/credentials/credentials-pg`
 - MCP 可见性：`cd dsh-source && pnpm vitest run packages/platform/tool-mcp-visibility`
 - 文件读围栏：`cd dsh-source && pnpm vitest run packages/platform/fs-sandbox-read`
-- Worker：`cd dsh-source/apps/task-worker && ./node_modules/.bin/tsx src/worker.ts`
+- Worker：`cd dsh-source/apps/task-worker && ./node_modules/.bin/tsx src/worker.ts`（启动时把平台插件链接进 `$DSH_HOME/profiles/sdk/node_modules`，供已构建的 `dsh` 按包名加载）
 - DSH_HOME：仓库内 `.dsh-home`（presets-company/profiles 入库，sessions 运行态不入库）

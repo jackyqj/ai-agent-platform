@@ -332,7 +332,7 @@ Vite + React 单页。路由靠 hash：`store` / `chats` / `chat` / `approvals` 
 6. `onUserQuestion` 把 DSH `ask_user_question` 写入 `tasks.progress`（kind=inquiry）；商店 `POST /api/tasks/:id/inquiry` 作答后恢复回合
 7. 写回 `done`/`failed`；启动与周期扫描孤儿 `running` 任务
 
-`worker.cordis.yml` 挂载：JSON-RPC server、credentials-pg、`llm-pi-ai`（LiteLLM gateway route；官方直连使用 `llm-deepseek`）、`fs-sandbox-read`（替换上游 `fs-sandbox` 的读透传）、agent-spine（公司助手 persona，关闭 bash/jobs/skills/glob/grep）、mcp-kb、mcp-db、subagent/workflow 和 Worker 本地 JSONL 会话根。JSONL 租约在 POSIX 上需要宿主 flock addon（`pnpm run build:native-system`，二进制不入库）。公司交互 profile 使用平台自有 PG Provider 保存共享会话。
+`worker.cordis.yml` 挂载：JSON-RPC server、credentials-pg、`llm-pi-ai`（LiteLLM gateway route；官方直连使用 `llm-deepseek`）、`fs-sandbox-read`（替换上游 `fs-sandbox` 的读透传）、agent-spine（公司助手 persona，关闭 bash/jobs/skills/glob/grep）、mcp-kb、mcp-db、subagent/workflow 和 Worker 本地 JSONL 会话根。JSONL 租约在 POSIX 上需要宿主 flock addon（`pnpm run build:native-system`，二进制不入库）。已构建的 `dsh` 从 `$DSH_HOME/profiles/sdk` 解析裸包名；Worker 在拉起运行时前把 `credentials-pg` 与 `fs-sandbox-read` 链接到该 profile 的 `node_modules`。公司交互 profile 使用平台自有 PG Provider 保存共享会话。
 
 PG Provider 只接受当前 DSH Session format，不迁移旧格式；旧记录保留在数据库中，但在执行独立迁移前无法打开。
 

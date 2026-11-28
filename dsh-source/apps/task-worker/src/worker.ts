@@ -18,8 +18,10 @@ import { firstNonEmpty, officialModelOf, pickRuntimeRoute } from './runtime-rout
 import { promptOnSession } from './session-open.js'
 import { inquiryFromRequest, waitForInquiryAnswer, type TaskProgress } from './inquiry.js'
 import { loadPlatformEnv } from './platform-env.js'
+import { ensureSdkProfilePlugins, workerDshHome } from './profile-plugins.js'
 
 loadPlatformEnv(import.meta.url)
+ensureSdkProfilePlugins(workerDshHome())
 assertHostFlockAddon()
 
 const REDIS_URL = process.env.CP_REDIS_URL ?? 'redis://127.0.0.1:6379'

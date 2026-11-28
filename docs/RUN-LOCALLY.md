@@ -127,7 +127,7 @@ export DSH_MODEL="${DSH_MODEL:-cloud/deepseek}"
 # → [worker] ready (..., model=cloud/deepseek)
 ```
 
-Worker 会通过新版 DSH SDK 拉起 JSON-RPC 运行时并加载 `worker.cordis.yml`，其中挂载知识库/数据库两个 MCP Server。会话 JSONL 在 `dsh-source/apps/task-worker/.sessions-worker/`；每个对话的可写沙箱是 `.sessions-worker/workspaces/<sessionId>/cwd`（`DSH_CWD` 若设置则作为 workspaces 父目录）。员工运行时用 `fs-sandbox-read` 把文件读写都限制在该叶目录（写入仍可落 `/tmp`；读/stat/list/watch/lstat 含 `additionalWritableRoots`，不含平台 temp；`glob`/`grep` 关闭；不注入仓库 `AGENTS.md` / 宿主 skills）。旧的共享目录 `workspace/` 不再作为默认 cwd。
+Worker 会通过新版 DSH SDK 拉起 JSON-RPC 运行时并加载 `worker.cordis.yml`，其中挂载知识库/数据库两个 MCP Server。启动时把 `credentials-pg` 与 `fs-sandbox-read` 链接进 `$DSH_HOME/profiles/sdk/node_modules`，已构建的 `dsh` 才能按包名加载这两个平台插件。会话 JSONL 在 `dsh-source/apps/task-worker/.sessions-worker/`；每个对话的可写沙箱是 `.sessions-worker/workspaces/<sessionId>/cwd`（`DSH_CWD` 若设置则作为 workspaces 父目录）。员工运行时用 `fs-sandbox-read` 把文件读写都限制在该叶目录（写入仍可落 `/tmp`；读/stat/list/watch/lstat 含 `additionalWritableRoots`，不含平台 temp；`glob`/`grep` 关闭；不注入仓库 `AGENTS.md` / 宿主 skills）。旧的共享目录 `workspace/` 不再作为默认 cwd。
 
 ## 5. 启动商店 UI（Vite + React + TS）
 

@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Agent 平台 · 技术支持与运维手册</title>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --paper: #fffcf7;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #e7e0d5;
+      --brand: #0f766e;
+      --brand-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-bg: #fff7ed;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --ok: #166534;
+      --ok-bg: #f0fdf4;
+      --code-bg: #1e293b;
+      --code-fg: #e2e8f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.06), 0 8px 24px rgba(28, 25, 23, 0.06);
+      --radius: 12px;
+      --font: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, #d1fae5 0%, transparent 55%),
+        radial-gradient(ellipse 60% 40% at 100% 0%, #fed7aa 0%, transparent 45%),
+        var(--bg);
+      line-height: 1.65;
+    }
+    a { color: var(--brand); }
+    .wrap {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+    @media (max-width: 900px) {
+      .wrap { grid-template-columns: 1fr; }
+      nav.toc { position: static !important; max-height: none !important; }
+    }
+    header.hero {
+      grid-column: 1 / -1;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+    }
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+    header.hero .lead { margin: 0; color: var(--muted); max-width: 62ch; }
+    header.hero .meta {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--brand-soft); color: var(--brand);
+      font-size: 0.85rem; font-weight: 600;
+    }
+    nav.toc {
+      position: sticky; top: 16px;
+      align-self: start;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+      box-shadow: var(--shadow);
+    }
+    nav.toc h2 {
+      margin: 0 0 10px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    nav.toc ol { margin: 0; padding-left: 1.2rem; }
+    nav.toc li { margin: 0.35rem 0; }
+    nav.toc a { text-decoration: none; color: var(--ink); font-size: 0.92rem; }
+    nav.toc a:hover { color: var(--brand); }
+    main { min-width: 0; }
+    section.card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 24px 26px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    section.card h2 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    section.card h3 { margin: 1.4rem 0 0.5rem; font-size: 1.05rem; }
+    section.card p { margin: 0.6rem 0; color: var(--ink); }
+    .muted { color: var(--muted); }
+    .callout {
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      border: 1px solid var(--line);
+    }
+    .callout.warn { background: var(--warn-bg); border-color: #fdba74; color: #7c2d12; }
+    .callout.danger { background: var(--danger-bg); border-color: #fecaca; color: #7f1d1d; }
+    .callout.ok { background: var(--ok-bg); border-color: #bbf7d0; color: #14532d; }
+    .callout strong { display: inline-block; margin-right: 6px; }
+    ol.steps { counter-reset: step; list-style: none; padding: 0; margin: 12px 0 0; }
+    ol.steps > li {
+      position: relative;
+      padding: 14px 14px 14px 54px;
+      margin: 0 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+    ol.steps > li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute; left: 14px; top: 14px;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--brand); color: #fff;
+      font-weight: 700; font-size: 0.9rem;
+      display: grid; place-items: center;
+    }
+    ol.steps > li > .title {
+      font-weight: 700; margin-bottom: 4px;
+    }
+    pre, code { font-family: var(--mono); }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin: 10px 0 4px;
+    }
+    pre .c { color: #94a3b8; }
+    code.inline {
+      background: #f1efe9;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+    .copy-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin: 10px 0;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f3eee6; }
+    .checklist label {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin: 6px 0;
+      background: #fff;
+      cursor: pointer;
+    }
+    .checklist input { margin-top: 4px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+    footer {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding-top: 8px;
+    }
+    .kbd {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: #eee8df;
+      border: 1px solid var(--line);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 0 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>AI Agent 平台 · 技术支持与运维手册</h1>
+      <p class="lead">
+        这份文档面向运维 / 技术支持同事：按顺序勾选步骤即可完成部署、配置与日常启停。
+        不要求你是开发工程师——只要会打开「终端」并复制粘贴命令即可。
+      </p>
+      <div class="meta">
+        <span class="pill">适用：本地 / 试点环境</span>
+        <span class="pill">版本对照：工单 18 钉钉入口已含</span>
+        <span class="pill">打开方式：双击本 HTML，或用浏览器打开</span>
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="目录">
+      <h2>目录</h2>
+      <ol>
+        <li><a href="#who">给谁看 / 你会得到什么</a></li>
+        <li><a href="#architecture">系统长什么样</a></li>
+        <li><a href="#prereq">开工前准备</a></li>
+        <li><a href="#infra">装数据库与 Redis</a></li>
+        <li><a href="#migrate">执行数据库迁移</a></li>
+        <li><a href="#env">填写配置（密钥）</a></li>
+        <li><a href="#gateway">启动模型网关</a></li>
+        <li><a href="#control-plane">启动控制面</a></li>
+        <li><a href="#worker">启动任务 Worker</a></li>
+        <li><a href="#store">启动门户网站</a></li>
+        <li><a href="#bienen-dsh">使用小彼恩dsh 独立版</a></li>
+        <li><a href="#dsh-upgrade">升级小彼恩dsh / DSH</a></li>
+        <li><a href="#dingtalk">配置钉钉登录与机器人</a></li>
+        <li><a href="#im-bind">开通钉钉入口（管理员）</a></li>
+        <li><a href="#smoke">验收清单（照着点）</a></li>
+        <li><a href="#daily">日常启停</a></li>
+        <li><a href="#troubleshoot">常见问题排查</a></li>
+        <li><a href="#glossary">名词小词典</a></li>
+      </ol>
+    </nav>
+
+    <main>
+      <section class="card" id="who">
+        <h2>1. 给谁看 / 你会得到什么</h2>
+        <p>做完本手册，你应该能：</p>
+        <ul>
+          <li>在一台 Mac（或 Linux）上把平台<strong>从零跑起来</strong>；</li>
+          <li>知道哪些地方要填<strong>密钥</strong>、哪些地方<strong>不要乱改</strong>；</li>
+          <li>帮管理员把某个 Agent<strong>开通到钉钉</strong>，让员工能在钉钉里提问；</li>
+          <li>会安装并启动<strong>小彼恩dsh 独立版</strong>（本机工作室），从公司市场同步 skill / Agent；</li>
+          <li>会按手册<strong>升级</strong>本机小彼恩dsh、市场插件，以及（进阶）重建品牌包 / 对齐 vendor；</li>
+          <li>出问题时对照「常见问题」自己先排一轮。</li>
+        </ul>
+        <div class="callout warn">
+          <strong>安全提醒</strong>
+          密钥（API Key、钉钉 Secret、数据库密码）绝对不要发到聊天群、截图、或写进公开文档。
+          本手册里用 <code class="inline">***</code> 或示例占位符代替真实值。
+        </div>
+      </section>
+
+      <section class="card" id="architecture">
+        <h2>2. 系统长什么样（先建立直觉）</h2>
+        <p class="muted">可以把它想成「一个网站 + 几个后台小工」：</p>
+        <table>
+          <thead>
+            <tr><th>组件</th><th>干什么</th><th>默认地址</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>门户网站</strong>（商店 / 管理后台）</td>
+              <td>员工选 Agent、聊天；管理员上架 Agent、开通钉钉入口</td>
+              <td><code class="inline">http://127.0.0.1:5377</code></td>
+            </tr>
+            <tr>
+              <td><strong>小彼恩dsh 独立版</strong></td>
+              <td>本机 DSH 工作室：深会话、工具轨迹；侧栏「小彼恩」从控制面同步 skill / Agent</td>
+              <td><code class="inline">http://127.0.0.1:3080</code></td>
+            </tr>
+            <tr>
+              <td><strong>控制面</strong></td>
+              <td>登录、会话、任务排队、钉钉消息桥接、审批、配额</td>
+              <td><code class="inline">http://127.0.0.1:4000</code></td>
+            </tr>
+            <tr>
+              <td><strong>任务 Worker</strong></td>
+              <td>真正调用大模型、工具，把答案写回数据库</td>
+              <td>（无网页，看终端日志）</td>
+            </tr>
+            <tr>
+              <td><strong>模型网关</strong>（LiteLLM）</td>
+              <td>统一转发到 DeepSeek 等云端模型</td>
+              <td><code class="inline">http://127.0.0.1:4001</code></td>
+            </tr>
+            <tr>
+              <td><strong>PostgreSQL</strong></td>
+              <td>存用户、Agent、任务、钉钉绑定等</td>
+              <td>本机 <code class="inline">5432</code></td>
+            </tr>
+            <tr>
+              <td><strong>Redis</strong></td>
+              <td>任务队列</td>
+              <td>本机 <code class="inline">6379</code></td>
+            </tr>
+            <tr>
+              <td><strong>钉钉机器人</strong></td>
+              <td>员工在钉钉里 @ 机器人提问（平台只维护<strong>一个</strong>机器人）</td>
+              <td>钉钉客户端</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout ok">
+          <strong>重要产品事实</strong>
+          「开通钉钉入口」= 把已发布的 Agent <em>挂到</em> 企业已有的那个钉钉机器人上。
+          <strong>不会</strong>自动在钉钉里新建应用。
+        </div>
+      </section>
+
+      <section class="card" id="prereq">
+        <h2>3. 开工前准备</h2>
+        <h3>3.1 你需要安装的软件</h3>
+        <div class="checklist">
+          <label><input type="checkbox" /> <span><strong>Node.js</strong>（版本建议 26.x，或文档要求的 <code class="inline">^24.22.3 || &gt;=26.13.1</code>）。终端执行 <code class="inline">node -v</code> 能看到版本号。</span></label>
+          <label><input type="checkbox" /> <span><strong>pnpm</strong>：终端执行 <code class="inline">npm install -g pnpm@11.28.5</code>，再 <code class="inline">pnpm -v</code> 确认。</span></label>
+          <label><input type="checkbox" /> <span><strong>Podman</strong> 或 Docker（用来跑数据库 / 模型网关）。执行 <code class="inline">podman info</code> 或 <code class="inline">docker info</code> 不报错即可。</span></label>
+          <label><input type="checkbox" /> <span>已经把代码仓库放到本机，例如：<code class="inline">/Users/你的名字/sw_dir/ai-agent-platform</code>。下文把这个路径叫「仓库根目录」。</span></label>
+          <label><input type="checkbox" /> <span>准备好一把 <strong>DeepSeek API Key</strong>（云端模型用）。没有密钥时门户能开，但 Agent 回答不了真问题。</span></label>
+        </div>
+
+        <h3>3.2 打开终端</h3>
+        <p>macOS：按 <span class="kbd">Command</span> + <span class="kbd">空格</span>，输入「终端」或「Terminal」，回车。</p>
+        <p class="copy-hint">后面所有命令，都是：复制 → 粘贴到终端 → 回车。一行一行来，不要一次糊一整页（除非文档明确说可以）。</p>
+
+        <h3>3.3 进入仓库根目录</h3>
+        <p class="copy-hint">把路径改成你自己电脑上的真实路径。</p>
+        <pre><span class="c"># 进入仓库（路径按实际修改）</span>
+cd /Users/jac/sw_dir/ai-agent-platform
+
+<span class="c"># 记下这个路径，后面会用到</span>
+export REPO_ROOT="$(pwd)"
+echo "$REPO_ROOT"</pre>
+      </section>
+
+      <section class="card" id="infra">
+        <h2>4. 装数据库与 Redis</h2>
+        <p>如果你们环境里已经有容器 <code class="inline">adaptix-postgres</code> / <code class="inline">adaptix-redis</code>，可跳过创建，直接做第 5 章迁移。</p>
+        <p>若没有，请找熟悉容器的同事用公司标准方式起 <strong>PostgreSQL 16</strong> 与 <strong>Redis</strong>，并保证本机可连：</p>
+        <ul>
+          <li>数据库名：<code class="inline">control_plane</code></li>
+          <li>用户 / 密码示例：<code class="inline">adaptix</code> / <code class="inline">adaptix_password</code>（生产请换强密码）</li>
+          <li>连接串示例：</li>
+        </ul>
+        <pre>export PG_DSN='postgres://adaptix:adaptix_password@127.0.0.1:5432/control_plane'
+export DATABASE_URL="$PG_DSN"</pre>
+        <div class="callout warn">
+          <strong>怎么确认数据库活着？</strong>
+          若用 podman：<code class="inline">podman ps</code> 列表里应能看到 postgres / redis。
+          连不上时先不要往下做，否则控制面会「看起来启动了」，数据却存不住。
+        </div>
+      </section>
+
+      <section class="card" id="migrate">
+        <h2>5. 执行数据库迁移（建表）</h2>
+        <p>迁移 = 按编号把表结构装进数据库。可以重复执行，一般是安全的（幂等）。</p>
+        <p class="copy-hint">下面假设容器名叫 <code class="inline">adaptix-postgres</code>。名字不同时，把命令里的容器名换掉。</p>
+        <pre><span class="c"># 在仓库根目录执行</span>
+cd "$REPO_ROOT"
+
+<span class="c"># 按编号依次导入（从 001 到 022，不要跳号）</span>
+for f in apps/control-plane/migrations/*.sql; do
+  echo ">>> 正在导入 $f"
+  podman exec -i adaptix-postgres psql -U adaptix -d control_plane &lt; "$f"
+done</pre>
+        <div class="callout ok">
+          <strong>成功长什么样</strong>
+          终端里大多是 <code class="inline">CREATE TABLE</code> / <code class="inline">ALTER TABLE</code> / <code class="inline">CREATE INDEX</code>。
+          若看到红色 <code class="inline">ERROR</code>，把完整报错截图给开发同事（不要自己乱改 SQL）。
+        </div>
+        <p>可选：导入演示用销售样例数据（报表类 Agent 会用到）：</p>
+        <pre>podman exec -i adaptix-postgres psql -U adaptix -d control_plane \
+  &lt; services/mcp-db/seed.sql</pre>
+      </section>
+
+      <section class="card" id="env">
+        <h2>6. 填写配置（密钥）</h2>
+        <ol class="steps">
+          <li>
+            <div class="title">复制环境变量模板</div>
+            <pre>cd "$REPO_ROOT/apps/control-plane"
+cp .env.example .env
+<span class="c"># 用文本编辑器打开 .env（可用 VS Code / 记事本）</span></pre>
+          </li>
+          <li>
+            <div class="title">至少填这些（本地演示）</div>
+            <table>
+              <thead><tr><th>变量</th><th>填什么</th><th>备注</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><code class="inline">CP_PORT</code></td>
+                  <td><code class="inline">4000</code></td>
+                  <td>控制面端口，一般不用改</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">CP_AUTH_MODE</code></td>
+                  <td>本地先用 <code class="inline">dev</code></td>
+                  <td>接钉钉登录时再改成 <code class="inline">oidc</code></td>
+                </tr>
+                <tr>
+                  <td><code class="inline">CP_JWT_SECRET</code></td>
+                  <td>一串随机长密码</td>
+                  <td>生产必须换掉示例值</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">DATABASE_URL</code></td>
+                  <td>与上面的 <code class="inline">PG_DSN</code> 相同</td>
+                  <td>不配则退回内存，重启丢数据</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">DS_API_KEY</code></td>
+                  <td>DeepSeek 云端密钥</td>
+                  <td>启动时会进入内部保险箱（vault）</td>
+                </tr>
+              </tbody>
+            </table>
+          </li>
+          <li>
+            <div class="title">生产 / 钉钉模式额外变量（后面第 11 章再配）</div>
+            <p class="muted"><code class="inline">CP_AUTH_MODE=oidc</code>、<code class="inline">CP_OIDC_CLIENT_ID</code>、<code class="inline">CP_OIDC_CLIENT_SECRET</code>、<code class="inline">CP_OIDC_REDIRECT_URI</code>；机器人可另配 <code class="inline">CP_DINGTALK_*</code>。</p>
+          </li>
+        </ol>
+        <div class="callout danger">
+          <strong>禁止</strong>
+          不要把填好密钥的 <code class="inline">.env</code> 提交到 Git，也不要发邮件附件。
+        </div>
+      </section>
+
+      <section class="card" id="gateway">
+        <h2>7. 启动模型网关</h2>
+        <p>网关负责把「模型请求」统一转发到云端。没有它，Worker 默认配置可能连不上模型。</p>
+        <ol class="steps">
+          <li>
+            <div class="title">准备网关密钥（新开一个终端窗口）</div>
+            <pre>cd "$REPO_ROOT/configs/gateway"
+
+export LITELLM_MASTER_KEY="sk-lm-master-$(openssl rand -hex 8)"
+export DEEPSEEK_API_KEY="把你的_DeepSeek_密钥粘这里"
+export LITELLM_PORT=4001
+
+echo "请把下面这行抄下来，等会要塞进平台保险箱："
+echo "$LITELLM_MASTER_KEY"</pre>
+          </li>
+          <li>
+            <div class="title">启动网关容器</div>
+            <pre>podman-compose up -d litellm
+<span class="c"># 若你们用 docker：docker compose up -d litellm</span></pre>
+          </li>
+          <li>
+            <div class="title">验证网关活了</div>
+            <pre>curl -s http://127.0.0.1:4001/v1/models \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY"</pre>
+            <p class="muted">看到一串 JSON（模型列表）就对了。若连接被拒绝，检查容器是否在跑：<code class="inline">podman ps | grep litellm</code>。</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card" id="control-plane">
+        <h2>8. 启动控制面</h2>
+        <div class="callout danger">
+          <strong>铁律</strong>
+          必须先 <code class="inline">npm run build</code>，再用 <code class="inline">npm start</code>（或 <code class="inline">node dist/main.js</code>）。
+          <strong>不要</strong>用 <code class="inline">npm run dev</code> —— 会导致服务「假启动」、各种 undefined 报错。
+        </div>
+        <ol class="steps">
+          <li>
+            <div class="title">安装依赖并编译（第一次较慢，耐心等）</div>
+            <pre>cd "$REPO_ROOT/apps/control-plane"
+npm install
+npm run build</pre>
+          </li>
+          <li>
+            <div class="title">启动</div>
+            <pre>export DATABASE_URL="${DATABASE_URL:-postgres://adaptix:adaptix_password@127.0.0.1:5432/control_plane}"
+npm start
+<span class="c"># 等价：node dist/main.js</span></pre>
+            <p>成功时日志类似：</p>
+            <pre>listening on http://127.0.0.1:4000 (auth=dev, ...)</pre>
+            <p>若已配钉钉机器人凭证，还应看到：<code class="inline">钉钉 Stream 已连接</code>。</p>
+          </li>
+          <li>
+            <div class="title">（本地）拿一个管理员登录令牌</div>
+            <pre><span class="c"># 新开终端执行</span>
+curl -s "http://127.0.0.1:4000/api/auth/dev/login?userId=u-admin"
+<span class="c"># 返回 JSON 里的 accessToken，复制下来：</span>
+export ADMIN_JWT='这里粘贴 accessToken'</pre>
+          </li>
+          <li>
+            <div class="title">把网关主密钥写入平台保险箱（推荐）</div>
+            <pre>curl -X PUT "http://127.0.0.1:4000/api/admin/secrets/GATEWAY_KEY" \
+  -H "Authorization: Bearer $ADMIN_JWT" \
+  -H "Content-Type: application/json" \
+  -d "{\"value\":\"$LITELLM_MASTER_KEY\"}"</pre>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card" id="worker">
+        <h2>9. 启动任务 Worker</h2>
+        <p>Worker = 真正「干活」的进程。控制面只负责收单和排队；没有 Worker，任务会一直停在排队/执行中。</p>
+        <ol class="steps">
+          <li>
+            <div class="title">新开终端，进入 Worker 目录</div>
+            <pre>cd "$REPO_ROOT/dsh-source/apps/task-worker"
+<span class="c"># 若该目录依赖未装：在 dsh-source 根按项目说明 pnpm install</span></pre>
+          </li>
+          <li>
+            <div class="title">设置环境并启动</div>
+            <pre>export DSH_HOME="$REPO_ROOT/.dsh-home"
+export DATABASE_URL="${DATABASE_URL:-postgres://adaptix:adaptix_password@127.0.0.1:5432/control_plane}"
+export DSH_MODEL="${DSH_MODEL:-cloud/deepseek}"
+
+./node_modules/.bin/tsx src/worker.ts</pre>
+            <p>成功日志类似：<code class="inline">[worker] ready (... model=cloud/deepseek)</code></p>
+          </li>
+        </ol>
+        <div class="callout warn">
+          <strong>Node 版本</strong>
+          Worker 走 DSH 源码树，对 Node / pnpm 版本更挑剔。若启动报引擎版本不符，用 <code class="inline">nvm</code> 或公司规定的方式切到要求版本后再试。
+        </div>
+      </section>
+
+      <section class="card" id="store">
+        <h2>10. 启动门户网站</h2>
+        <ol class="steps">
+          <li>
+            <div class="title">新开终端</div>
+            <pre>cd "$REPO_ROOT/web/store"
+npm install
+npm run dev</pre>
+            <p>看到 Vite 提示本地地址后，用浏览器打开：</p>
+            <ul>
+              <li>员工市集：<a href="http://127.0.0.1:5377/" target="_blank" rel="noopener">http://127.0.0.1:5377/</a></li>
+              <li>管理后台：<a href="http://127.0.0.1:5377/#admin" target="_blank" rel="noopener">http://127.0.0.1:5377/#admin</a></li>
+            </ul>
+          </li>
+          <li>
+            <div class="title">本地登录</div>
+            <p><code class="inline">CP_AUTH_MODE=dev</code> 时，用开发登录（页面上的开发入口或直接调第 8 章的 login 接口）。推荐账号：</p>
+            <table>
+              <thead><tr><th>用户 ID</th><th>角色用途</th></tr></thead>
+              <tbody>
+                <tr><td><code class="inline">u-admin</code></td><td>管理员（上架、开通钉钉入口）</td></tr>
+                <tr><td><code class="inline">u-dev-1</code></td><td>开发者</td></tr>
+                <tr><td><code class="inline">u-hr-1</code></td><td>普通员工示例</td></tr>
+              </tbody>
+            </table>
+          </li>
+        </ol>
+        <div class="callout ok">
+          <strong>和「小彼恩dsh」的区别</strong>
+          门户（本章）是公司治理入口：市集、审批、配额。本机深会话 / 工具轨迹走第 11 章<strong>小彼恩dsh 独立版</strong>，两套壳共用控制面目录，UI 不互相替代。
+        </div>
+      </section>
+
+      <section class="card" id="bienen-dsh">
+        <h2>11. 使用小彼恩dsh 独立版</h2>
+        <p>
+          独立版 = 装在员工本机的品牌化 DSH（标题「小彼恩dsh」），用 <code class="inline">dsh web</code> 打开。
+          <strong>不是</strong>门户网站，也<strong>不替代</strong>控制面。日常轻聊走门户；要工具 / Trajectory / 本地 skill 再开独立版。
+        </p>
+        <div class="callout warn">
+          <strong>前置</strong>
+          至少控制面已在跑（第 8 章，默认 <code class="inline">:4000</code>）。要真正出模型回答，本机还需配置
+          <code class="inline">DEEPSEEK_API_KEY</code>（或公司网关凭证）。市场同步依赖有效 JWT。
+        </div>
+
+        <h3>11.1 安装品牌包</h3>
+        <ol class="steps">
+          <li>
+            <div class="title">用仓库已打好的包（推荐）</div>
+            <pre>ls "$REPO_ROOT/dist/bienen-dsh"/deepseek-ai-dsh-*.tgz
+npm i -g "$REPO_ROOT/dist/bienen-dsh"/deepseek-ai-dsh-*.tgz
+dsh --version</pre>
+            <p class="muted">版本号随构建变化（当前 vendor 族为 <code class="inline">0.2.3-alpha.2</code>）；以 <code class="inline">dist/bienen-dsh/</code> 下实际 tgz 为准。</p>
+          </li>
+          <li>
+            <div class="title">需要重新构建时</div>
+            <pre>cd "$REPO_ROOT"
+./scripts/build-bienen-dsh.sh
+<span class="c"># 产物落到 dist/bienen-dsh/，再按上一步 npm i -g</span></pre>
+          </li>
+          <li>
+            <div class="title">装公司市场插件</div>
+            <pre>dsh plugin --profile web add "$REPO_ROOT/packages/dsh-plugin-marketplace"</pre>
+            <p class="muted">没有品牌包时：官方 <code class="inline">dsh</code> + 同一插件也能同步市场，只是窗口标题可能仍是 DeepSeek。</p>
+          </li>
+        </ol>
+
+        <h3>11.2 启动本机 Web</h3>
+        <pre>export DEEPSEEK_API_KEY='***'          <span class="c"># 勿写入文档 / 勿截图外传</span>
+export DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
+dsh web
+<span class="c"># 浏览器打开 http://127.0.0.1:3080 ，标题应为「小彼恩dsh」</span></pre>
+
+        <h3>11.3 登录公司市场并同步</h3>
+        <p>JWT 必带；过期（401）后重新 login。登录在<strong>终端</strong>完成，侧栏面板不存 JWT。</p>
+        <ol class="steps">
+          <li>
+            <div class="title">拿通行证</div>
+            <p>本地开发：</p>
+            <pre>curl -s "http://127.0.0.1:4000/api/auth/dev/login?userId=u-admin"</pre>
+            <p>生产 / 试点：从门户或钉钉 SSO 拿到 JWT，再交给下面命令（不要贴到群里）。</p>
+          </li>
+          <li>
+            <div class="title">login + sync</div>
+            <pre><span class="c"># 本地开发快捷方式</span>
+dsh-biene login --server http://127.0.0.1:4000/api --dev-user u-admin
+
+<span class="c"># 或显式 token</span>
+dsh-biene login --server http://127.0.0.1:4000/api --token "$JWT"
+
+dsh-biene sync                 <span class="c"># 应用当前用户可见的全部 skill / agent</span>
+<span class="c"># dsh-biene sync --skill leave-faq</span>
+<span class="c"># dsh-biene sync --agent assistant</span>
+<span class="c"># dsh-biene sync --force       # 覆盖本地自建同名项（慎用）</span></pre>
+          </li>
+          <li>
+            <div class="title">在界面里操作（等价）</div>
+            <ul>
+              <li>侧栏底或面板列表点「小彼恩」→ 主栏打开能力市场（搜索 / 卡片摘要 / 应用 / 更新；冲突项不会被覆盖）</li>
+              <li>聊天输入 <code class="inline">/biene sync</code></li>
+            </ul>
+          </li>
+        </ol>
+        <p>落盘位置：</p>
+        <ul>
+          <li>skill → <code class="inline">$DSH_HOME/skills/&lt;slug&gt;/SKILL.md</code></li>
+          <li>agent → <code class="inline">$DSH_HOME/.agent-presets/&lt;id&gt;/</code></li>
+        </ul>
+
+        <h3>11.4 日常怎么用</h3>
+        <ol>
+          <li><code class="inline">dsh web</code> 开新会话</li>
+          <li>选用已同步的 Agent preset（如通用助手 / 绘本解析官等）</li>
+          <li>正常对话；工具调用、Trajectory、文件预览都是原生 DSH 能力</li>
+          <li>公司目录有更新 → 再 <code class="inline">dsh-biene sync</code> 或面板点「更新」</li>
+        </ol>
+        <div class="callout ok">
+          <strong>更细说明</strong>
+          插件契约见 <code class="inline">packages/dsh-plugin-marketplace/README.md</code>；
+          门户 vs 客户端对照稿见 <code class="inline">docs/design-proposals/xiaobien-dsh-ui/dsh-client.html</code>。
+          升级见下一章。
+        </div>
+      </section>
+
+      <section class="card" id="dsh-upgrade">
+        <h2>12. 升级小彼恩dsh / DSH</h2>
+        <p>
+          分三条线，别混着做：
+          <strong>A</strong> 员工本机客户端升级（最常见）、
+          <strong>B</strong> 运维重建品牌安装包、
+          <strong>C</strong> 平台拉高 vendor 源码（进阶，需开发协同）。
+        </p>
+        <div class="callout warn">
+          <strong>升级前先看</strong>
+          当前 vendor 指针对齐 <code class="inline">dsh-source/VENDOR.md</code>（现为 <code class="inline">0.2.3-alpha.2</code>）。
+          先停掉本机正在跑的 <code class="inline">dsh web</code>（终端 <span class="kbd">Ctrl</span>+<span class="kbd">C</span>），再装新包。
+          <code class="inline">$DSH_HOME</code>（默认 <code class="inline">~/.dsh</code>）里的会话 / skill / preset <strong>一般保留</strong>；不要随便删整个目录。
+        </div>
+
+        <h3>12.1 A · 员工本机：升级客户端 + 市场插件</h3>
+        <ol class="steps">
+          <li>
+            <div class="title">确认要装的版本</div>
+            <pre>ls "$REPO_ROOT/dist/bienen-dsh"/deepseek-ai-dsh-*.tgz
+dsh --version    <span class="c"># 升级前版本，便于对照</span></pre>
+            <p class="muted">若仓库尚无新 tgz，请运维先做 <strong>12.2</strong> 重建，再分发。</p>
+          </li>
+          <li>
+            <div class="title">重装品牌 CLI（覆盖安装）</div>
+            <pre>npm i -g "$REPO_ROOT/dist/bienen-dsh"/deepseek-ai-dsh-*.tgz
+dsh --version
+<span class="c"># 标题仍应是「小彼恩dsh」；版本号应与新 tgz 一致</span></pre>
+          </li>
+          <li>
+            <div class="title">重装 / 刷新市场插件</div>
+            <pre>dsh plugin --profile web add "$REPO_ROOT/packages/dsh-plugin-marketplace"
+<span class="c"># CLI（若 PATH 没有 dsh-biene）：</span>
+node "$REPO_ROOT/packages/dsh-plugin-marketplace/src/cli.js" help
+<span class="c"># 或：cd "$REPO_ROOT/packages/dsh-plugin-marketplace" &amp;&amp; npm link</span></pre>
+          </li>
+          <li>
+            <div class="title">冒烟</div>
+            <pre>export DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
+dsh web
+<span class="c"># 打开 http://127.0.0.1:3080 → 侧栏「小彼恩」→ 刷新；必要时重新 login + sync</span></pre>
+            <ul>
+              <li>JWT 过期：重新 <code class="inline">dsh-biene login</code>（见第 11.3 节）</li>
+              <li>目录有新版本 skill/agent：面板点「更新」或 <code class="inline">dsh-biene sync</code></li>
+            </ul>
+          </li>
+        </ol>
+
+        <h3>12.2 B · 运维：重建品牌安装包</h3>
+        <p class="muted">在发新客户端给同事之前跑。机器需满足第 3 章 Node / pnpm 版本。</p>
+        <ol class="steps">
+          <li>
+            <div class="title">版本族必须对齐</div>
+            <p>
+              打包要求 <code class="inline">packages/*/*</code> 与 <code class="inline">apps/*</code> 中所有
+              <code class="inline">@deepseek-ai/*</code> 的 <code class="inline">version</code> <strong>完全相同</strong>。
+              平台自有包（<code class="inline">credentials-pg</code>、<code class="inline">session-persistence-pg</code>、
+              <code class="inline">fs-sandbox-read</code>、<code class="inline">tool-mcp-visibility</code>）也要对齐，并已写入
+              <code class="inline">dsh-source/tsconfig.host.json</code> 的 references。
+            </p>
+          </li>
+          <li>
+            <div class="title">一键构建</div>
+            <pre>cd "$REPO_ROOT"
+./scripts/build-bienen-dsh.sh
+<span class="c"># 成功后：dist/bienen-dsh/deepseek-ai-dsh-&lt;version&gt;.tgz 等</span></pre>
+            <p class="muted">
+              脚本会设 <code class="inline">DSH_CLIENT_TITLE=小彼恩dsh</code>，并<strong>不要</strong>设置
+              <code class="inline">DSH_BUILD_CLIENT_PROFILE=official</code>（否则会打成 DeepSeek 官方鱼标）。
+            </p>
+          </li>
+          <li>
+            <div class="title">只重打 npm 包（客户端构建已成功时）</div>
+            <pre>cd "$REPO_ROOT/dsh-source"
+pnpm exec tsx ../scripts/pack-bienen-dsh.ts --out dist/npm
+mkdir -p ../dist/bienen-dsh
+cp dist/npm/*.tgz ../dist/bienen-dsh/</pre>
+          </li>
+          <li>
+            <div class="title">分发</div>
+            <p>把 <code class="inline">dist/bienen-dsh/</code> 中对应版本的 tgz（至少主包 <code class="inline">deepseek-ai-dsh-*.tgz</code>）交给员工，按 <strong>12.1</strong> 安装。内网有 npm registry 时也可先 publish 再 <code class="inline">npm i -g @deepseek-ai/dsh@&lt;version&gt;</code>（以你们内网约定为准）。</p>
+          </li>
+        </ol>
+        <div class="callout warn">
+          <strong>常见构建失败</strong>
+          <ul style="margin:0.4rem 0 0;padding-left:1.2rem">
+            <li><code class="inline">must share one version</code> → 有平台包 version 未对齐，改到与族版本一致后再 pack</li>
+            <li><code class="inline">host aggregate</code> / TS6307 → 新包未加入 <code class="inline">tsconfig.host.json</code> references</li>
+            <li><code class="inline">run is not a function</code> / top-level await → 确认用的是仓库里最新的 <code class="inline">scripts/pack-bienen-dsh.ts</code></li>
+          </ul>
+        </div>
+
+        <h3>12.3 C · 进阶：升级 vendor 源码（subtree）</h3>
+        <p>
+          仅当平台要跟上游 DeepSeek Harness 新 tag 时执行。会动 <code class="inline">dsh-source/</code>，需开发同学一起验收 Worker / 平台插件。
+          细节权威来源：<code class="inline">deps/README.md</code>、<code class="inline">dsh-source/VENDOR.md</code>。
+        </p>
+        <ol class="steps">
+          <li>
+            <div class="title">拉取并 squash 进 prefix</div>
+            <pre>cd "$REPO_ROOT"
+git fetch https://github.com/deepseek-ai/deepseek-harness.git tag &lt;tag&gt;
+git subtree pull --prefix=dsh-source --squash FETCH_HEAD
+./deps/overlay.sh</pre>
+            <p class="muted">不要随意 <code class="inline">git remote add</code> 改本机 git config。overlay 会改 lockfile 与 paths generated region，属预期。</p>
+          </li>
+          <li>
+            <div class="title">对齐平台自有包</div>
+            <ul>
+              <li>把 extra 包 <code class="inline">version</code> 调到与新族一致</li>
+              <li>确认仍在 <code class="inline">tsconfig.host.json</code> references（overlay 文档写「勿手改」时，平台包缺失导致构建失败则需与开发确认后再加）</li>
+              <li>更新 <code class="inline">VENDOR.md</code> 中的版本与 commit 指针</li>
+            </ul>
+          </li>
+          <li>
+            <div class="title">重建品牌包并回归</div>
+            <pre>./scripts/build-bienen-dsh.sh
+<span class="c"># 再跑控制面 + Worker + 门户冒烟；员工端按 12.1 升级</span></pre>
+          </li>
+        </ol>
+
+        <h3>12.4 升级验收清单</h3>
+        <div class="checklist">
+          <label><input type="checkbox" /> <span><code class="inline">dsh --version</code> 与新 tgz 版本一致</span></label>
+          <label><input type="checkbox" /> <span><code class="inline">dsh web</code> 窗口标题为「小彼恩dsh」，无 DeepSeek 商标残留</span></label>
+          <label><input type="checkbox" /> <span>侧栏底有「小彼恩」；能刷新列表</span></label>
+          <label><input type="checkbox" /> <span><code class="inline">dsh-biene sync</code>（或面板应用）后能开聊</span></label>
+          <label><input type="checkbox" /> <span>旧会话仍可在侧栏打开（未误删 <code class="inline">$DSH_HOME</code>）</span></label>
+          <label><input type="checkbox" /> <span>（vendor 升级时）任务 Worker / 门户对话仍正常</span></label>
+        </div>
+      </section>
+
+      <section class="card" id="dingtalk">
+        <h2>13. 配置钉钉登录与机器人（试点 / 生产）</h2>
+        <p class="muted">本地纯演示可跳过本章。要对真实员工开放时必做。</p>
+
+        <h3>13.1 在钉钉开发者后台（人工操作）</h3>
+        <ol class="steps">
+          <li>
+            <div class="title">创建或打开「企业内部应用」</div>
+            <p>记下 <strong>AppKey（Client ID）</strong> 与 <strong>AppSecret（Client Secret）</strong>。妥善保存，只给运维保管。</p>
+          </li>
+          <li>
+            <div class="title">配置登录回调域名（SSO）</div>
+            <p>把控制面回调地址登记进去，例如：</p>
+            <pre>https://你的域名/api/auth/sso/callback</pre>
+            <p>本地调试常用：</p>
+            <pre>http://127.0.0.1:4000/api/auth/sso/callback</pre>
+          </li>
+          <li>
+            <div class="title">开通「机器人」能力</div>
+            <ul>
+              <li>消息接收模式选 <strong>Stream</strong>（推荐，无需公网回调地址）</li>
+              <li>保存并<strong>发布机器人</strong></li>
+              <li>再走「版本管理与发布」，发布应用，并设好<strong>可见范围</strong></li>
+            </ul>
+          </li>
+          <li>
+            <div class="title">把机器人拉进测试群</div>
+            <p>群设置 → 机器人 → 添加。否则群里 @ 不到。</p>
+          </li>
+        </ol>
+
+        <h3>13.2 写回控制面环境变量</h3>
+        <pre>export CP_AUTH_MODE=oidc
+export CP_OIDC_CLIENT_ID='钉钉AppKey'
+export CP_OIDC_CLIENT_SECRET='钉钉AppSecret'
+export CP_OIDC_REDIRECT_URI='https://你的域名/api/auth/sso/callback'
+
+<span class="c"># 若机器人与 SSO 不是同一套凭证，再单独设：</span>
+<span class="c"># export CP_DINGTALK_CLIENT_ID='...'</span>
+<span class="c"># export CP_DINGTALK_CLIENT_SECRET='...'</span></pre>
+        <p>改完后<strong>重启控制面</strong>（停掉旧进程再 <code class="inline">npm start</code>）。日志出现「钉钉 Stream 已连接」再继续。</p>
+      </section>
+
+      <section class="card" id="im-bind">
+        <h2>14. 开通钉钉入口（管理员在门户点）</h2>
+        <ol class="steps">
+          <li>
+            <div class="title">确认 Agent 已「上架 / 已发布」</div>
+            <p>草稿状态不能开通入口。先在管理后台完成发布。</p>
+          </li>
+          <li>
+            <div class="title">打开管理后台 → Agent 管理</div>
+            <p>地址：<a href="http://127.0.0.1:5377/#admin" target="_blank" rel="noopener">#admin</a>。页面上方会显示 Stream「已连接 / 未连接」与已开通数量。</p>
+          </li>
+          <li>
+            <div class="title">填写关键词与优先级，点「开通钉钉入口」</div>
+            <ul>
+              <li><strong>关键词</strong>：员工问题里出现这些词时，优先路由到该 Agent（逗号分隔，如 <code class="inline">请假,人事,考勤</code>）</li>
+              <li><strong>优先级</strong>：数字越大越优先（多个 Agent 关键词撞车时用）</li>
+            </ul>
+            <div class="callout ok">
+              若全公司只开通了 <strong>1 个</strong> Agent，即使没有关键词也会默认进这个 Agent。
+              开了多个却匹配不到词时，机器人会回复「请指定 Agent」帮助菜单。
+            </div>
+          </li>
+          <li>
+            <div class="title">（可选）用 API 开通</div>
+            <pre>curl -X POST "http://127.0.0.1:4000/api/admin/agents/hr-assistant/im" \
+  -H "Authorization: Bearer $ADMIN_JWT" \
+  -H "Content-Type: application/json" \
+  -d '{"keywords":["请假","人事"],"priority":10}'</pre>
+          </li>
+          <li>
+            <div class="title">员工怎么用</div>
+            <ul>
+              <li>钉钉里搜索机器人单聊，或在群里 <strong>@机器人</strong> 提问</li>
+              <li>同一会话会记住上下文（多轮连续问）</li>
+              <li>换技能可发：<code class="inline">切换 人事助手</code> 或 <code class="inline">切换 hr-assistant</code></li>
+              <li>发 <code class="inline">帮助</code> 可看已开通列表</li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card" id="smoke">
+        <h2>15. 验收清单（照着点）</h2>
+        <div class="checklist">
+          <label><input type="checkbox" /> <span>浏览器能打开门户 <code class="inline">http://127.0.0.1:5377</code></span></label>
+          <label><input type="checkbox" /> <span>管理员能登录，进入 <code class="inline">#admin</code></span></label>
+          <label><input type="checkbox" /> <span>员工能选一个已发布 Agent，发出一句话并收到回答（需 Worker + 模型密钥正常）</span></label>
+          <label><input type="checkbox" /> <span><code class="inline">dsh web</code> 打开 <code class="inline">http://127.0.0.1:3080</code>，标题为「小彼恩dsh」</span></label>
+          <label><input type="checkbox" /> <span><code class="inline">dsh-biene login</code> + <code class="inline">sync</code> 后，侧栏「小彼恩」能看到已发布项；本机 <code class="inline">$DSH_HOME</code> 有对应 skill / preset</span></label>
+          <label><input type="checkbox" /> <span>（若刚升级）按第 12 章验收：版本号、标题「小彼恩dsh」、市场面板可用</span></label>
+          <label><input type="checkbox" /> <span><code class="inline">GET /api/admin/im/status</code> 里 <code class="inline">streamConnected</code> 为 true（若启用钉钉）</span></label>
+          <label><input type="checkbox" /> <span>至少一个 Agent 显示「钉钉入口」徽标</span></label>
+          <label><input type="checkbox" /> <span>钉钉测试群 @ 机器人能收到「已受理」，随后推送结果</span></label>
+          <label><input type="checkbox" /> <span>同一钉钉会话连续两问，第二问能接上上下文（多轮）</span></label>
+        </div>
+        <h3>无真实钉钉时的模拟验收</h3>
+        <pre>curl -H "Authorization: Bearer $ADMIN_JWT" \
+  http://127.0.0.1:4000/api/admin/im/status
+
+curl -X POST http://127.0.0.1:4000/api/admin/im/simulate \
+  -H "Authorization: Bearer $ADMIN_JWT" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"请假制度是什么？","conversationId":"cid-demo"}'</pre>
+      </section>
+
+      <section class="card" id="daily">
+        <h2>16. 日常启停</h2>
+        <div class="grid-2">
+          <div>
+            <h3>推荐启动顺序</h3>
+            <ol>
+              <li>PostgreSQL / Redis（容器）</li>
+              <li>模型网关 LiteLLM</li>
+              <li>控制面</li>
+              <li>任务 Worker</li>
+              <li>门户 <code class="inline">web/store</code></li>
+              <li>（可选）小彼恩dsh：<code class="inline">dsh web</code> → <code class="inline">:3080</code></li>
+            </ol>
+          </div>
+          <div>
+            <h3>停止（本机开发）</h3>
+            <pre>pkill -f "node dist/main.js"
+pkill -f "tsx src/worker.ts"
+cd "$REPO_ROOT/configs/gateway" && podman-compose down</pre>
+            <p class="muted">门户 Vite、小彼恩dsh（<code class="inline">dsh web</code>）在对应终端按 <span class="kbd">Ctrl</span>+<span class="kbd">C</span>。</p>
+          </div>
+        </div>
+        <div class="callout warn">
+          <strong>改配置后</strong>
+          改了 <code class="inline">.env</code> / 钉钉凭证 / 网关密钥 → 至少重启<strong>控制面</strong>；改了模型相关 → 同时重启 <strong>Worker</strong>。
+        </div>
+      </section>
+
+      <section class="card" id="troubleshoot">
+        <h2>17. 常见问题排查</h2>
+        <table>
+          <thead>
+            <tr><th>现象</th><th>先检查</th><th>怎么处理</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>控制面一启动就报 <code class="inline">pool</code> / undefined</td>
+              <td>是不是用了 <code class="inline">npm run dev</code></td>
+              <td>改用 <code class="inline">npm run build &amp;&amp; npm start</code></td>
+            </tr>
+            <tr>
+              <td>门户能开，聊天一直转圈</td>
+              <td>Worker 终端是否在跑；模型密钥 / 网关是否通</td>
+              <td>看 Worker 报错；用第 7 章 curl 测网关</td>
+            </tr>
+            <tr>
+              <td><code class="inline">dsh web</code> 标题仍是 DeepSeek</td>
+              <td>是否装了品牌 tgz；是否开了 official 品牌槽</td>
+              <td>按第 11 / 12 章重装 <code class="inline">dist/bienen-dsh/</code> 包；重建时勿设 <code class="inline">DSH_BUILD_CLIENT_PROFILE=official</code></td>
+            </tr>
+            <tr>
+              <td>升级后 <code class="inline">dsh --version</code> 没变</td>
+              <td>装的是否是旧 tgz；npm 全局前缀是否指到别处</td>
+              <td><code class="inline">npm list -g @deepseek-ai/dsh</code>；用完整路径 <code class="inline">npm i -g …/deepseek-ai-dsh-*.tgz</code> 再查 <code class="inline">which dsh</code></td>
+            </tr>
+            <tr>
+              <td>重建包报 <code class="inline">must share one version</code></td>
+              <td>平台自有包 version 是否落后于族版本</td>
+              <td>对齐四个平台包到 <code class="inline">VENDOR.md</code> 同版本后再 <code class="inline">pack-bienen-dsh</code></td>
+            </tr>
+            <tr>
+              <td>侧栏「小彼恩」提示未登录 / 401</td>
+              <td>是否跑过 <code class="inline">dsh-biene login</code>；JWT 是否过期</td>
+              <td>重新 login；确认 <code class="inline">--server</code> 指向控制面 <code class="inline">/api</code></td>
+            </tr>
+            <tr>
+              <td>sync 后本机看不到 Agent</td>
+              <td>插件是否 <code class="inline">plugin add</code> 到 <code class="inline">web</code> profile；控制面是否已发布且对该用户可见</td>
+              <td>重装插件；用管理员账号 sync 对比；查 <code class="inline">$DSH_HOME/.agent-presets</code></td>
+            </tr>
+            <tr>
+              <td>面板显示「冲突」无法应用</td>
+              <td>本地同名 skill/preset 无服务器版本号（自建）</td>
+              <td>终端 <code class="inline">dsh-biene sync --force</code>（会覆盖本地）；或先改名备份</td>
+            </tr>
+            <tr>
+              <td>3080 端口被占用</td>
+              <td>是否已有 <code class="inline">dsh web</code></td>
+              <td><code class="inline">lsof -i :3080</code> 结束旧进程后再开</td>
+            </tr>
+            <tr>
+              <td>钉钉 @ 了没反应</td>
+              <td>Stream 是否已连接；机器人是否在群里；是否已发布应用</td>
+              <td>看控制面日志；<code class="inline">/admin/im/status</code>；回钉钉后台检查发布与可见范围</td>
+            </tr>
+            <tr>
+              <td>机器人只会回「没有已开通」</td>
+              <td>门户是否点过「开通钉钉入口」</td>
+              <td>对已发布 Agent 开通；确认未下架</td>
+            </tr>
+            <tr>
+              <td>机器人让「请指定 Agent」</td>
+              <td>开通了多个入口，问题没命中关键词</td>
+              <td>补关键词，或发「切换 xxx」，或临时只保留一个入口</td>
+            </tr>
+            <tr>
+              <td>敏感操作被拒绝</td>
+              <td>消息含删除/批准/付款等</td>
+              <td>设计如此：请到 Web 走审批，不要强行在 IM 做</td>
+            </tr>
+            <tr>
+              <td>任务失败「配额已用尽」</td>
+              <td>管理后台配额策略</td>
+              <td>管理员提高日限额，或等下一个周期</td>
+            </tr>
+            <tr>
+              <td>端口被占用</td>
+              <td>4000 / 4001 / 5377 / 3080 是否已有进程</td>
+              <td><code class="inline">lsof -i :4000</code> 找到进程后结束，或改 <code class="inline">CP_PORT</code> / <code class="inline">LITELLM_PORT</code></td>
+            </tr>
+            <tr>
+              <td>数据库连接失败</td>
+              <td><code class="inline">DATABASE_URL</code>、容器是否在跑、密码是否对</td>
+              <td>先 <code class="inline">podman ps</code>；用 <code class="inline">psql</code> 手动连一次</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>向开发求助时请附带</h3>
+        <ul>
+          <li>哪一步、大概时间点</li>
+          <li>控制面 / Worker / 网关三个终端的<strong>最后 30 行日志</strong>（记得打码密钥）</li>
+          <li><code class="inline">/api/admin/im/status</code> 的返回（若相关）</li>
+          <li>操作系统与 <code class="inline">node -v</code></li>
+        </ul>
+      </section>
+
+      <section class="card" id="glossary">
+        <h2>18. 名词小词典</h2>
+        <table>
+          <thead><tr><th>词</th><th>人话解释</th></tr></thead>
+          <tbody>
+            <tr><td>控制面</td><td>平台的「前台服务台」，管登录、排队、权限</td></tr>
+            <tr><td>Worker</td><td>后台工人，真正调用 AI 与工具</td></tr>
+            <tr><td>Agent / preset</td><td>一个可上架的智能助手配置</td></tr>
+            <tr><td>门户网站</td><td>公司 Web 入口（市集 / 管理后台），默认 <code class="inline">:5377</code></td></tr>
+            <tr><td>小彼恩dsh 独立版</td><td>本机品牌化 DSH（<code class="inline">dsh web</code>，默认 <code class="inline">:3080</code>），深会话工作室</td></tr>
+            <tr><td>品牌包 / tgz</td><td><code class="inline">dist/bienen-dsh/</code> 里用 <code class="inline">build-bienen-dsh.sh</code> 打出的安装包</td></tr>
+            <tr><td>vendor / prefix</td><td>仓库里的 <code class="inline">dsh-source/</code>，对齐上游某一 tag（见 <code class="inline">VENDOR.md</code>）</td></tr>
+            <tr><td>dsh-biene</td><td>把公司已发布 skill/Agent 同步到本机的命令行</td></tr>
+            <tr><td>$DSH_HOME</td><td>本机 DSH 数据目录（默认 <code class="inline">~/.dsh</code>），skill 与 preset 落这里</td></tr>
+            <tr><td>Stream</td><td>钉钉推消息的长连接方式，免公网回调</td></tr>
+            <tr><td>开通钉钉入口</td><td>把 Agent 挂到现有机器人，不是新建钉钉应用</td></tr>
+            <tr><td>迁移（migration）</td><td>给数据库加表/改表的脚本</td></tr>
+            <tr><td>JWT / Token</td><td>登录后的通行证字符串</td></tr>
+            <tr><td>vault / 保险箱</td><td>平台内存密钥的地方，日志里不应出现明文</td></tr>
+            <tr><td>DSH</td><td>底层 Agent 运行时（DeepSeek Harness）</td></tr>
+          </tbody>
+        </table>
+        <p class="muted" style="margin-top:1rem">
+          更偏开发的细节见仓库内 <code class="inline">docs/RUN-LOCALLY.md</code> 与 <code class="inline">docs/system-arch42.md</code>。
+          本 HTML 以「能照着做」为优先，刻意省略了部分实现细节。
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      AI Agent 平台运维手册 · 可本地双击打开 · 内容随仓库 docs 演进，部署前请与当前版本核对
+    </footer>
+  </div>
+</body>
+</html>

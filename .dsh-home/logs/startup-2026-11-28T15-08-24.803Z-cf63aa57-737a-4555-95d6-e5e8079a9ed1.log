@@ -1,0 +1,1638 @@
+WARNING: Raw diagnostics may contain configuration or credential values from plugin errors. Review before sharing.
+
+{
+  timestamp: '2026-11-28T15:08:24.803Z',
+  dshVersion: '0.2.3-alpha.2',
+  nodeVersion: 'v26.13.1',
+  platform: 'darwin',
+  arch: 'arm64',
+  profile: 'sdk',
+  error: StartupError: dsh: startup failed: 1 required plugin did not activate
+  
+  Failed plugins (2):
+    credentials-pg
+      Package: @deepseek-ai/dsh-credentials-pg
+      failed to import: ModuleNotFoundError: Cannot find package '@deepseek-ai/dsh-credentials-pg'
+          at file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:599:19
+          at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at async importFailure (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12021:3)
+          at async inactiveEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12096:30)
+          at async auditStartupEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12210:19)
+          at async boot (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12279:3)
+          at async runProfile (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/profile-boot-B4GGRkBK.js:313:15)
+          at async Module.runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin-NbU9a1gS.js:214:5)
+          at async runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:21:2)
+          at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:25:33
+    fs-sandbox-read
+      Package: @deepseek-ai/dsh-fs-sandbox-read
+      failed to import: ModuleNotFoundError: Cannot find package '@deepseek-ai/dsh-fs-sandbox-read'
+          at file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:599:19
+          at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at async importFailure (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12021:3)
+          at async inactiveEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12096:30)
+          at async auditStartupEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12210:19)
+          at async boot (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12279:3)
+          at async runProfile (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/profile-boot-B4GGRkBK.js:313:15)
+          at async Module.runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin-NbU9a1gS.js:214:5)
+          at async runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:21:2)
+          at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:25:33
+  
+  Plugins waiting for services (21):
+    Plugin                         Missing services
+    sdk-jsonrpc-server (required)  workingDirectory
+    authorization                  credentials
+    deepseek-account               credentials, authorization
+    working-directory              fs
+    tool-fs                        fs, workingDirectory
+    subagent                       workingDirectory
+    agent-team                     subagents
+    tool-agent-team                agentTeams, subagents
+    subagent-spawn-in-process      subagents
+    subagent-fork-in-process       subagents
+    tool-subagent-control          subagents
+    tool-subagent                  subagents
+    tool-subagent-fork             subagents
+    ptc-runtime                    fs
+    workflow-ptc                   subagents, ptcRuntime, workingDirectory
+    tool-workflow                  workflowEngine
+    creation-recommendations       subagents
+    tool-office                    fs, workingDirectory
+    schedule                       sdkSessionActivation
+    present                        fs, workingDirectory
+    file-reference-local           workingDirectory
+      at auditStartupEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12212:31)
+      ... 5 lines matching cause stack trace ...
+      at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:25:33 {
+    [stack]: [Getter/Setter],
+    [message]: 'dsh: startup failed: 1 required plugin did not activate\n' +
+      '\n' +
+      'Failed plugins (2):\n' +
+      '  credentials-pg\n' +
+      '    Package: @deepseek-ai/dsh-credentials-pg\n' +
+      "    failed to import: ModuleNotFoundError: Cannot find package '@deepseek-ai/dsh-credentials-pg'\n" +
+      '        at file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:599:19\n' +
+      '        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n' +
+      '        at async importFailure (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12021:3)\n' +
+      '        at async inactiveEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12096:30)\n' +
+      '        at async auditStartupEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12210:19)\n' +
+      '        at async boot (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12279:3)\n' +
+      '        at async runProfile (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/profile-boot-B4GGRkBK.js:313:15)\n' +
+      '        at async Module.runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin-NbU9a1gS.js:214:5)\n' +
+      '        at async runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:21:2)\n' +
+      '        at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:25:33\n' +
+      '  fs-sandbox-read\n' +
+      '    Package: @deepseek-ai/dsh-fs-sandbox-read\n' +
+      "    failed to import: ModuleNotFoundError: Cannot find package '@deepseek-ai/dsh-fs-sandbox-read'\n" +
+      '        at file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:599:19\n' +
+      '        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n' +
+      '        at async importFailure (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12021:3)\n' +
+      '        at async inactiveEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12096:30)\n' +
+      '        at async auditStartupEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12210:19)\n' +
+      '        at async boot (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12279:3)\n' +
+      '        at async runProfile (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/profile-boot-B4GGRkBK.js:313:15)\n' +
+      '        at async Module.runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin-NbU9a1gS.js:214:5)\n' +
+      '        at async runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:21:2)\n' +
+      '        at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:25:33\n' +
+      '\n' +
+      'Plugins waiting for services (21):\n' +
+      '  Plugin                         Missing services\n' +
+      '  sdk-jsonrpc-server (required)  workingDirectory\n' +
+      '  authorization                  credentials\n' +
+      '  deepseek-account               credentials, authorization\n' +
+      '  working-directory              fs\n' +
+      '  tool-fs                        fs, workingDirectory\n' +
+      '  subagent                       workingDirectory\n' +
+      '  agent-team                     subagents\n' +
+      '  tool-agent-team                agentTeams, subagents\n' +
+      '  subagent-spawn-in-process      subagents\n' +
+      '  subagent-fork-in-process       subagents\n' +
+      '  tool-subagent-control          subagents\n' +
+      '  tool-subagent                  subagents\n' +
+      '  tool-subagent-fork             subagents\n' +
+      '  ptc-runtime                    fs\n' +
+      '  workflow-ptc                   subagents, ptcRuntime, workingDirectory\n' +
+      '  tool-workflow                  workflowEngine\n' +
+      '  creation-recommendations       subagents\n' +
+      '  tool-office                    fs, workingDirectory\n' +
+      '  schedule                       sdkSessionActivation\n' +
+      '  present                        fs, workingDirectory\n' +
+      '  file-reference-local           workingDirectory',
+    [cause]: AggregateError: Plugin activation failures
+        at new StartupError (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12009:49)
+        at auditStartupEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12212:31)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async boot (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12279:3)
+        at async runProfile (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/profile-boot-B4GGRkBK.js:313:15)
+        at async Module.runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin-NbU9a1gS.js:214:5)
+        at async runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:21:2)
+        at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:25:33 {
+      [stack]: [Getter/Setter],
+      [message]: 'Plugin activation failures',
+      [errors]: [
+        ModuleNotFoundError: Cannot find package '@deepseek-ai/dsh-credentials-pg'
+            at file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:599:19
+            at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+            at async importFailure (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12021:3)
+            at async inactiveEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12096:30)
+            at async auditStartupEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12210:19)
+            at async boot (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12279:3)
+            at async runProfile (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/profile-boot-B4GGRkBK.js:313:15)
+            at async Module.runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin-NbU9a1gS.js:214:5)
+            at async runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:21:2)
+            at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:25:33 {
+          [stack]: [Getter/Setter],
+          [message]: "Cannot find package '@deepseek-ai/dsh-credentials-pg'",
+          specifier: '@deepseek-ai/dsh-credentials-pg',
+          name: 'ModuleNotFoundError',
+          code: 'ERR_MODULE_NOT_FOUND'
+        },
+        ModuleNotFoundError: Cannot find package '@deepseek-ai/dsh-fs-sandbox-read'
+            at file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:599:19
+            at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+            at async importFailure (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12021:3)
+            at async inactiveEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12096:30)
+            at async auditStartupEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12210:19)
+            at async boot (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12279:3)
+            at async runProfile (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/profile-boot-B4GGRkBK.js:313:15)
+            at async Module.runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin-NbU9a1gS.js:214:5)
+            at async runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:21:2)
+            at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:25:33 {
+          [stack]: [Getter/Setter],
+          [message]: "Cannot find package '@deepseek-ai/dsh-fs-sandbox-read'",
+          specifier: '@deepseek-ai/dsh-fs-sandbox-read',
+          name: 'ModuleNotFoundError',
+          code: 'ERR_MODULE_NOT_FOUND'
+        },
+        [length]: 2
+      ]
+    },
+    [entries]: [
+      {
+        id: 'authorization',
+        module: '@deepseek-ai/dsh-authorization',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'credentials', [length]: 1 ] }
+      },
+      {
+        id: 'deepseek-account',
+        module: '@deepseek-ai/dsh-deepseek-account',
+        required: false,
+        fiberState: 0,
+        outcome: {
+          kind: 'pending',
+          missing: [ 'credentials', 'authorization', [length]: 2 ]
+        }
+      },
+      {
+        id: 'working-directory',
+        module: '@deepseek-ai/dsh-working-directory',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'fs', [length]: 1 ] }
+      },
+      {
+        id: 'tool-fs',
+        module: '@deepseek-ai/dsh-tool-fs',
+        required: false,
+        fiberState: 0,
+        outcome: {
+          kind: 'pending',
+          missing: [ 'fs', 'workingDirectory', [length]: 2 ]
+        }
+      },
+      {
+        id: 'subagent',
+        module: '@deepseek-ai/dsh-subagent',
+        required: false,
+        fiberState: 0,
+        outcome: {
+          kind: 'pending',
+          missing: [ 'workingDirectory', [length]: 1 ]
+        }
+      },
+      {
+        id: 'agent-team',
+        module: '@deepseek-ai/dsh-agent-team',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'subagents', [length]: 1 ] }
+      },
+      {
+        id: 'tool-agent-team',
+        module: '@deepseek-ai/dsh-tool-agent-team',
+        required: false,
+        fiberState: 0,
+        outcome: {
+          kind: 'pending',
+          missing: [ 'agentTeams', 'subagents', [length]: 2 ]
+        }
+      },
+      {
+        id: 'subagent-spawn-in-process',
+        module: '@deepseek-ai/dsh-subagent-spawn-in-process',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'subagents', [length]: 1 ] }
+      },
+      {
+        id: 'subagent-fork-in-process',
+        module: '@deepseek-ai/dsh-subagent-fork-in-process',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'subagents', [length]: 1 ] }
+      },
+      {
+        id: 'tool-subagent-control',
+        module: '@deepseek-ai/dsh-tool-subagent-control',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'subagents', [length]: 1 ] }
+      },
+      {
+        id: 'tool-subagent',
+        module: '@deepseek-ai/dsh-tool-subagent',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'subagents', [length]: 1 ] }
+      },
+      {
+        id: 'tool-subagent-fork',
+        module: '@deepseek-ai/dsh-tool-subagent',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'subagents', [length]: 1 ] }
+      },
+      {
+        id: 'ptc-runtime',
+        module: '@deepseek-ai/dsh-ptc-runtime-node',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'fs', [length]: 1 ] }
+      },
+      {
+        id: 'workflow-ptc',
+        module: '@deepseek-ai/dsh-workflow-ptc',
+        required: false,
+        fiberState: 0,
+        outcome: {
+          kind: 'pending',
+          missing: [
+            'subagents',
+            'ptcRuntime',
+            'workingDirectory',
+            [length]: 3
+          ]
+        }
+      },
+      {
+        id: 'tool-workflow',
+        module: '@deepseek-ai/dsh-tool-workflow',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'workflowEngine', [length]: 1 ] }
+      },
+      {
+        id: 'sdk-jsonrpc-server',
+        module: '@deepseek-ai/dsh-sdk-jsonrpc-server',
+        required: true,
+        fiberState: 0,
+        outcome: {
+          kind: 'pending',
+          missing: [ 'workingDirectory', [length]: 1 ]
+        }
+      },
+      {
+        id: 'creation-recommendations',
+        module: '@deepseek-ai/dsh-creation-recommendations',
+        required: false,
+        fiberState: 0,
+        outcome: { kind: 'pending', missing: [ 'subagents', [length]: 1 ] }
+      },
+      {
+        id: 'tool-office',
+        module: '@deepseek-ai/dsh-tool-office',
+        required: false,
+        fiberState: 0,
+        outcome: {
+          kind: 'pending',
+          missing: [ 'fs', 'workingDirectory', [length]: 2 ]
+        }
+      },
+      {
+        id: 'schedule',
+        module: '@deepseek-ai/dsh-schedule',
+        required: false,
+        fiberState: 0,
+        outcome: {
+          kind: 'pending',
+          missing: [ 'sdkSessionActivation', [length]: 1 ]
+        }
+      },
+      {
+        id: 'present',
+        module: '@deepseek-ai/dsh-tool-present',
+        required: false,
+        fiberState: 0,
+        outcome: {
+          kind: 'pending',
+          missing: [ 'fs', 'workingDirectory', [length]: 2 ]
+        }
+      },
+      {
+        id: 'file-reference-local',
+        module: '@deepseek-ai/dsh-file-reference-local',
+        required: false,
+        fiberState: 0,
+        outcome: {
+          kind: 'pending',
+          missing: [ 'workingDirectory', [length]: 1 ]
+        }
+      },
+      {
+        id: 'credentials-pg',
+        module: '@deepseek-ai/dsh-credentials-pg',
+        required: false,
+        fiberState: undefined,
+        outcome: {
+          kind: 'failed',
+          error: ModuleNotFoundError: Cannot find package '@deepseek-ai/dsh-credentials-pg'
+              at file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:599:19
+              at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+              at async importFailure (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12021:3)
+              at async inactiveEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12096:30)
+              at async auditStartupEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12210:19)
+              at async boot (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12279:3)
+              at async runProfile (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/profile-boot-B4GGRkBK.js:313:15)
+              at async Module.runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin-NbU9a1gS.js:214:5)
+              at async runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:21:2)
+              at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:25:33 {
+            [stack]: [Getter/Setter],
+            [message]: "Cannot find package '@deepseek-ai/dsh-credentials-pg'",
+            specifier: '@deepseek-ai/dsh-credentials-pg',
+            name: 'ModuleNotFoundError',
+            code: 'ERR_MODULE_NOT_FOUND'
+          },
+          phase: 'failed to import'
+        }
+      },
+      {
+        id: 'fs-sandbox-read',
+        module: '@deepseek-ai/dsh-fs-sandbox-read',
+        required: false,
+        fiberState: undefined,
+        outcome: {
+          kind: 'failed',
+          error: ModuleNotFoundError: Cannot find package '@deepseek-ai/dsh-fs-sandbox-read'
+              at file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:599:19
+              at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+              at async importFailure (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12021:3)
+              at async inactiveEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12096:30)
+              at async auditStartupEntries (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12210:19)
+              at async boot (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:12279:3)
+              at async runProfile (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/profile-boot-B4GGRkBK.js:313:15)
+              at async Module.runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin-NbU9a1gS.js:214:5)
+              at async runCli (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:21:2)
+              at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/cli/lib/bin.js:25:33 {
+            [stack]: [Getter/Setter],
+            [message]: "Cannot find package '@deepseek-ai/dsh-fs-sandbox-read'",
+            specifier: '@deepseek-ai/dsh-fs-sandbox-read',
+            name: 'ModuleNotFoundError',
+            code: 'ERR_MODULE_NOT_FOUND'
+          },
+          phase: 'failed to import'
+        }
+      },
+      [length]: 23
+    ],
+    [composition]: {
+      plugins: [
+        {
+          id: 'include:hmr',
+          module: '@deepseek-ai/dsh-hmr',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-title-llm',
+          module: '@deepseek-ai/dsh-session-title-first-prompt-llm',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:authorization',
+          module: '@deepseek-ai/dsh-authorization',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'credentials', [length]: 1 ]
+        },
+        {
+          id: 'include:deepseek-account',
+          module: '@deepseek-ai/dsh-deepseek-account',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'credentials', 'authorization', [length]: 2 ]
+        },
+        {
+          id: 'include:credentials',
+          module: '@deepseek-ai/dsh-credentials-local',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:working-directory',
+          module: '@deepseek-ai/dsh-working-directory',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'fs', [length]: 1 ]
+        },
+        {
+          id: 'include:pwsh-sandbox',
+          module: '@deepseek-ai/dsh-pwsh-sandbox',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-bash',
+          module: '@deepseek-ai/dsh-tool-bash',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-pwsh',
+          module: '@deepseek-ai/dsh-tool-pwsh',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-jobs',
+          module: '@deepseek-ai/dsh-tool-jobs',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:fs-observation-policy',
+          module: '@deepseek-ai/dsh-fs-observation-policy',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-fs',
+          module: '@deepseek-ai/dsh-tool-fs',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'fs', 'workingDirectory', [length]: 2 ]
+        },
+        {
+          id: 'include:tool-fs-search',
+          module: '@deepseek-ai/dsh-tool-fs-search',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:agent-instructions',
+          module: '@deepseek-ai/dsh-agent-instructions',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-skill',
+          module: '@deepseek-ai/dsh-tool-skill',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:upstream-skills',
+          module: '@deepseek-ai/dsh-upstream-skills',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:subagent',
+          module: '@deepseek-ai/dsh-subagent',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'workingDirectory', [length]: 1 ]
+        },
+        {
+          id: 'include:agent-team',
+          module: '@deepseek-ai/dsh-agent-team',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'subagents', [length]: 1 ]
+        },
+        {
+          id: 'include:tool-agent-team',
+          module: '@deepseek-ai/dsh-tool-agent-team',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'agentTeams', 'subagents', [length]: 2 ]
+        },
+        {
+          id: 'include:subagent-spawn-in-process',
+          module: '@deepseek-ai/dsh-subagent-spawn-in-process',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'subagents', [length]: 1 ]
+        },
+        {
+          id: 'include:subagent-fork-in-process',
+          module: '@deepseek-ai/dsh-subagent-fork-in-process',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'subagents', [length]: 1 ]
+        },
+        {
+          id: 'include:tool-subagent-control',
+          module: '@deepseek-ai/dsh-tool-subagent-control',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'subagents', [length]: 1 ]
+        },
+        {
+          id: 'include:tool-subagent',
+          module: '@deepseek-ai/dsh-tool-subagent',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'subagents', [length]: 1 ]
+        },
+        {
+          id: 'include:tool-subagent-fork',
+          module: '@deepseek-ai/dsh-tool-subagent',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'subagents', [length]: 1 ]
+        },
+        {
+          id: 'include:ptc-runtime',
+          module: '@deepseek-ai/dsh-ptc-runtime-node',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'fs', [length]: 1 ]
+        },
+        {
+          id: 'include:workflow-ptc',
+          module: '@deepseek-ai/dsh-workflow-ptc',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [
+            'subagents',
+            'ptcRuntime',
+            'workingDirectory',
+            [length]: 3
+          ]
+        },
+        {
+          id: 'include:tool-workflow',
+          module: '@deepseek-ai/dsh-tool-workflow',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'workflowEngine', [length]: 1 ]
+        },
+        {
+          id: 'include:tool-executor-ptc',
+          module: '@deepseek-ai/dsh-tool-executor-ptc',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:fs-sandbox',
+          module: '@deepseek-ai/dsh-fs-sandbox',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:sdk-jsonrpc-server',
+          module: '@deepseek-ai/dsh-sdk-jsonrpc-server',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'workingDirectory', [length]: 1 ]
+        },
+        {
+          id: 'include:creation-recommendations',
+          module: '@deepseek-ai/dsh-creation-recommendations',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'subagents', [length]: 1 ]
+        },
+        {
+          id: 'include:tool-office',
+          module: '@deepseek-ai/dsh-tool-office',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'fs', 'workingDirectory', [length]: 2 ]
+        },
+        {
+          id: 'include:workspace-dependencies',
+          module: '@deepseek-ai/dsh-tool-workspace-dependencies',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:skill-office',
+          module: '@deepseek-ai/dsh-skill-office',
+          version: '0.2.3-alpha.2',
+          state: 'disabled',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:schedule',
+          module: '@deepseek-ai/dsh-schedule',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'sdkSessionActivation', [length]: 1 ]
+        },
+        {
+          id: 'include:present',
+          module: '@deepseek-ai/dsh-tool-present',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'fs', 'workingDirectory', [length]: 2 ]
+        },
+        {
+          id: 'include:file-reference-local',
+          module: '@deepseek-ai/dsh-file-reference-local',
+          version: '0.2.3-alpha.2',
+          state: 'pending',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ 'workingDirectory', [length]: 1 ]
+        },
+        {
+          id: 'include:credentials-pg',
+          module: '@deepseek-ai/dsh-credentials-pg',
+          version: 'unknown',
+          state: 'failed',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:fs-sandbox-read',
+          module: '@deepseek-ai/dsh-fs-sandbox-read',
+          version: 'unknown',
+          state: 'failed',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include',
+          module: 'cordis:include',
+          version: 'unknown',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-plugin-manager',
+          module: '@deepseek-ai/dsh-plugin-manager/tools',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:plugin-manager',
+          module: '@deepseek-ai/dsh-plugin-manager',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:timer',
+          module: '@deepseek-ai/cordis-plugin-timer',
+          version: '1.3.0-alpha.1',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:llm',
+          module: '@deepseek-ai/dsh-llm',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:deepseek-llm-api-extensions',
+          module: '@deepseek-ai/dsh-deepseek-llm-api-extensions',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session',
+          module: '@deepseek-ai/dsh-session',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-log-deepseek',
+          module: '@deepseek-ai/dsh-session-log-deepseek',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:typert',
+          module: '@deepseek-ai/dsh-typert-registry',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:typert-loader',
+          module: '@deepseek-ai/dsh-typert-loader',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:typert-gateway',
+          module: '@deepseek-ai/dsh-api-gateway',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:remote-access',
+          module: '@deepseek-ai/dsh-api-remote-access',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-title',
+          module: '@deepseek-ai/dsh-session-title',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:user-questions',
+          module: '@deepseek-ai/dsh-user-questions',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:agent',
+          module: '@deepseek-ai/dsh-agent',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:plugin-package-inventory-deepseek',
+          module: '@deepseek-ai/dsh-plugin-package-inventory-deepseek',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:agent-default-model',
+          module: '@deepseek-ai/dsh-agent-default-model',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:jobs',
+          module: '@deepseek-ai/dsh-jobs-local',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:llm-retry',
+          module: '@deepseek-ai/dsh-llm-retry',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:config-editor',
+          module: '@deepseek-ai/dsh-config-editor',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:settings',
+          module: '@deepseek-ai/dsh-settings',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:deepseek-auth',
+          module: '@deepseek-ai/dsh-deepseek-auth',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:llm-pi-ai',
+          module: '@deepseek-ai/dsh-llm-pi-ai',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-persistence-jsonl',
+          module: '@deepseek-ai/dsh-session-persistence-jsonl',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:attachment-local',
+          module: '@deepseek-ai/dsh-attachment-local',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-query-sqlite',
+          module: '@deepseek-ai/dsh-session-query-sqlite',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-projection',
+          module: '@deepseek-ai/dsh-session-projection',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:storage',
+          module: '@deepseek-ai/dsh-storage',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:storage-json',
+          module: '@deepseek-ai/dsh-storage-json',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:storage-domain',
+          module: '@deepseek-ai/dsh-storage-domain',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-projection-cache',
+          module: '@deepseek-ai/dsh-session-projection-cache',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:otel',
+          module: '@deepseek-ai/dsh-otel',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-telemetry-otel',
+          module: '@deepseek-ai/dsh-session-telemetry-otel',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:subprocess',
+          module: '@deepseek-ai/dsh-subprocess-local',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:cli-account',
+          module: '@deepseek-ai/dsh-cli-account',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:sandbox',
+          module: '@deepseek-ai/dsh-sandbox-local',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:sandbox-policy',
+          module: '@deepseek-ai/dsh-sandbox-policy',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:bash-sandbox',
+          module: '@deepseek-ai/dsh-bash-sandbox',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:approval',
+          module: '@deepseek-ai/dsh-user-approval',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:permission',
+          module: '@deepseek-ai/dsh-permission-presets',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:shell-env',
+          module: '@deepseek-ai/dsh-shell-env',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:skill',
+          module: '@deepseek-ai/dsh-skill',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:skill-filesystem',
+          module: '@deepseek-ai/dsh-skill-filesystem',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:commands',
+          module: '@deepseek-ai/dsh-commands',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:command-feedback',
+          module: '@deepseek-ai/dsh-command-feedback',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:goal',
+          module: '@deepseek-ai/dsh-goal',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:goal-round-driver',
+          module: '@deepseek-ai/dsh-goal-round-driver',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:command-goal',
+          module: '@deepseek-ai/dsh-command-goal',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:plan-mode',
+          module: '@deepseek-ai/dsh-plan-mode',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:token-meter',
+          module: '@deepseek-ai/dsh-token-meter',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:compaction-basic',
+          module: '@deepseek-ai/dsh-compaction-basic',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:command-compact',
+          module: '@deepseek-ai/dsh-command-compact',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:timeout-policy',
+          module: '@deepseek-ai/dsh-tool-call-timeout-policy',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:spill-local',
+          module: '@deepseek-ai/dsh-spill-local',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:spill-policy',
+          module: '@deepseek-ai/dsh-spill-policy',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:session-checkpoint-policy',
+          module: '@deepseek-ai/dsh-session-checkpoint-policy',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-result-pruner',
+          module: '@deepseek-ai/dsh-compaction-tool-result-pruner',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:image-offload',
+          module: '@deepseek-ai/dsh-compaction-image-offload',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-todo',
+          module: '@deepseek-ai/dsh-tool-todo',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-goal',
+          module: '@deepseek-ai/dsh-tool-goal',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:repeat-tool-reminder',
+          module: '@deepseek-ai/dsh-repeat-tool-reminder',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:web',
+          module: '@deepseek-ai/dsh-web',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:web-search-deepseek',
+          module: '@deepseek-ai/dsh-web-search-deepseek',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:web-deepseek-api',
+          module: '@deepseek-ai/dsh-web-deepseek-api',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:web-fetch-http',
+          module: '@deepseek-ai/dsh-web-fetch-http',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-web',
+          module: '@deepseek-ai/dsh-tool-web',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:mcp-resources',
+          module: '@deepseek-ai/dsh-mcp-resources',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tools',
+          module: '@deepseek-ai/dsh-tools',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-executor-native',
+          module: '@deepseek-ai/dsh-tool-executor-native',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:system-prompt',
+          module: '@deepseek-ai/dsh-system-prompt',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:agent-loop',
+          module: '@deepseek-ai/dsh-agent-loop',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:llm-deepseek',
+          module: '@deepseek-ai/dsh-llm-deepseek-api-key',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:llm-deepseek-account',
+          module: '@deepseek-ai/dsh-llm-deepseek-account',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:sdk-app-startup',
+          module: '@deepseek-ai/dsh-sdk-app',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:action-cards',
+          module: '@deepseek-ai/dsh-action-cards',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:plugin-recommendations',
+          module: '@deepseek-ai/dsh-plugin-recommendations',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:office-kit',
+          module: '@deepseek-ai/dsh-office-kit',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:connection',
+          module: '@deepseek-ai/dsh-client-connection',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:file-upload',
+          module: '@deepseek-ai/dsh-client-file-upload',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:workspace',
+          module: '@deepseek-ai/dsh-workspace',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:time-context',
+          module: '@deepseek-ai/dsh-time-context',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-schedule',
+          module: '@deepseek-ai/dsh-tool-schedule',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:tool-ask-user',
+          module: '@deepseek-ai/dsh-tool-ask-user',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:deliverable-file-references',
+          module: '@deepseek-ai/dsh-deliverable-file-references',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:mcp-kb',
+          module: '@deepseek-ai/dsh-mcp-client',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        {
+          id: 'include:mcp-db',
+          module: '@deepseek-ai/dsh-mcp-client',
+          version: '0.2.3-alpha.2',
+          state: 'active',
+          source: 'file:///Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/',
+          missing: [ [length]: 0 ]
+        },
+        [length]: 125
+      ],
+      services: [
+        {
+          consumer: 'include:authorization',
+          service: 'credentials',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:deepseek-account',
+          service: 'credentials',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:deepseek-account',
+          service: 'authorization',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:working-directory',
+          service: 'fs',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:tool-fs',
+          service: 'fs',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:tool-fs',
+          service: 'workingDirectory',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:subagent',
+          service: 'workingDirectory',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:agent-team',
+          service: 'subagents',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:tool-agent-team',
+          service: 'agentTeams',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:tool-agent-team',
+          service: 'subagents',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:subagent-spawn-in-process',
+          service: 'subagents',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:subagent-fork-in-process',
+          service: 'subagents',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:tool-subagent-control',
+          service: 'subagents',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:tool-subagent',
+          service: 'subagents',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:tool-subagent-fork',
+          service: 'subagents',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:ptc-runtime',
+          service: 'fs',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:workflow-ptc',
+          service: 'subagents',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:workflow-ptc',
+          service: 'ptcRuntime',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:workflow-ptc',
+          service: 'workingDirectory',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:tool-workflow',
+          service: 'workflowEngine',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:sdk-jsonrpc-server',
+          service: 'workingDirectory',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:creation-recommendations',
+          service: 'subagents',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:tool-office',
+          service: 'fs',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:tool-office',
+          service: 'workingDirectory',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:schedule',
+          service: 'sdkSessionActivation',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:present',
+          service: 'fs',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:present',
+          service: 'workingDirectory',
+          providers: [ [length]: 0 ]
+        },
+        {
+          consumer: 'include:file-reference-local',
+          service: 'workingDirectory',
+          providers: [ [length]: 0 ]
+        },
+        [length]: 28
+      ],
+      omittedPlugins: 0,
+      omittedServices: 0
+    },
+    [startup]: {
+      configurationPath: '/Users/jac/sw_dir/ai-agent-platform/.dsh-home/profiles/sdk/cordis.yml',
+      messages: [
+        {
+          ts: 1795878503417,
+          name: 'include',
+          type: 'error',
+          args: [
+            ModuleNotFoundError: Cannot find package '@deepseek-ai/dsh-credentials-pg'
+                at file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:599:19
+                at async Entry._init (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:856:22)
+                at async Entry.init (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:844:4)
+                at async Entry.update (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:767:10)
+                at async EntryGroup.create (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:204:3)
+                at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:255:20
+                at async Promise.all (index 120)
+                at async EntryGroup.update (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:254:3)
+                at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:7909:6
+                at async [cordis.init] (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:7564:3) {
+              [stack]: [Getter/Setter],
+              [message]: "Cannot find package '@deepseek-ai/dsh-credentials-pg'",
+              specifier: '@deepseek-ai/dsh-credentials-pg',
+              name: 'ModuleNotFoundError',
+              code: 'ERR_MODULE_NOT_FOUND'
+            },
+            [length]: 1
+          ]
+        },
+        {
+          ts: 1795878503417,
+          name: 'include',
+          type: 'error',
+          args: [
+            ModuleNotFoundError: Cannot find package '@deepseek-ai/dsh-fs-sandbox-read'
+                at file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:599:19
+                at async Entry._init (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:856:22)
+                at async Entry.init (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:844:4)
+                at async Entry.update (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:767:10)
+                at async EntryGroup.create (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:204:3)
+                at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:255:20
+                at async Promise.all (index 121)
+                at async EntryGroup.update (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/vendor/loader/lib/index.js:254:3)
+                at async file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:7909:6
+                at async [cordis.init] (file:///Users/jac/sw_dir/ai-agent-platform/dsh-source/packages/boot/app-boot/lib/index.js:7564:3) {
+              [stack]: [Getter/Setter],
+              [message]: "Cannot find package '@deepseek-ai/dsh-fs-sandbox-read'",
+              specifier: '@deepseek-ai/dsh-fs-sandbox-read',
+              name: 'ModuleNotFoundError',
+              code: 'ERR_MODULE_NOT_FOUND'
+            },
+            [length]: 1
+          ]
+        },
+        {
+          ts: 1795878503798,
+          name: 'workspace-registry',
+          type: 'warn',
+          args: [
+            "workspace '08b22219-705d-4f2f-a8ba-24fc4d9d1cea' filtered session 'session-e5039f50-1c0e-46a4-aab8-f6401e2ba6f2' from membership: session header is missing",
+            [length]: 1
+          ]
+        },
+        {
+          ts: 1795878503798,
+          name: 'workspace-registry',
+          type: 'warn',
+          args: [
+            "workspace '08b22219-705d-4f2f-a8ba-24fc4d9d1cea' filtered session 'session-f741bd26-3202-4a31-b6ab-fb77df49c865' from membership: session header is missing",
+            [length]: 1
+          ]
+        },
+        [length]: 4
+      ]
+    }
+  }
+}

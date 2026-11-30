@@ -11,35 +11,10 @@ export default function ApprovalsView({ state, act }: { state: AppState; act: Ac
 
   return (
     <div className="page-stack">
-      <header className="page-head">
-        <p className="eyebrow">审批</p>
+      <header className="page-head page-head--compact">
         <h1>待审批</h1>
-        <p className="sub">运行闸门、自己提交的申请，都在这里处理。</p>
+        <p className="sub">运行闸门与申请，在这里处理。</p>
       </header>
-
-      <section className="section">
-        <div className="section-title">
-          <h2>我提交的</h2>
-          <span className="section-meta">{pendingMine.length} 条待处理</span>
-        </div>
-        {mine.length === 0 ? (
-          <Empty>没有审批记录。</Empty>
-        ) : (
-          <ul className="queue-list">
-            {mine.map((a) => (
-              <li key={a.id} className="queue-item">
-                <div className="queue-body">
-                  <span className="queue-label">{a.action}</span>
-                  <span className="queue-meta mono">{a.status ?? a.level}</span>
-                </div>
-                {a.status === 'pending' ? (
-                  <button className="danger small" onClick={() => void act.cancelApproval(a.id)}>撤销</button>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       {admin ? (
         <section className="section">
@@ -68,6 +43,30 @@ export default function ApprovalsView({ state, act }: { state: AppState; act: Ac
         </section>
       ) : null}
 
+      <section className="section">
+        <div className="section-title">
+          <h2>我提交的</h2>
+          <span className="section-meta">{pendingMine.length} 条待处理</span>
+        </div>
+        {mine.length === 0 ? (
+          <Empty>没有审批记录。</Empty>
+        ) : (
+          <ul className="queue-list">
+            {mine.map((a) => (
+              <li key={a.id} className="queue-item">
+                <div className="queue-body">
+                  <span className="queue-label">{a.action}</span>
+                  <span className="queue-meta mono">{a.status ?? a.level}</span>
+                </div>
+                {a.status === 'pending' ? (
+                  <button className="danger small" onClick={() => void act.cancelApproval(a.id)}>撤销</button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <ProposeSection state={state} act={act} />
     </div>
   );
@@ -77,13 +76,13 @@ function ProposeSection({ state, act }: { state: AppState; act: Actions }) {
   const templates = state.agents.length ? state.agents.map((a) => a.id) : ['assistant'];
   if (!state.showPropose) {
     return (
-      <section className="section store-propose-collapsed">
+      <section className="section approvals-propose-foot">
         <button className="ghost" onClick={() => act.update({ showPropose: true })}>申请新助手</button>
       </section>
     );
   }
   return (
-    <section className="section store-panel store-propose">
+    <section className="section store-panel store-propose approvals-propose-foot">
       <div className="section-title"><h2>申请新助手</h2></div>
       <div className="propose-form">
         <input placeholder="id（如 hr-flow）" value={state.pId} onChange={(e) => act.update({ pId: e.target.value })} />

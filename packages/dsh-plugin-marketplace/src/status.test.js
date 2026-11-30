@@ -54,7 +54,7 @@ test('buildStatus classifies skills and agents against local files', async () =>
   const { request } = memApi({
     '/plugin/skills': {
       skills: [
-        { id: 's-new', slug: 'fresh', version: '0.1.0', title: 'Fresh' },
+        { id: 's-new', slug: 'fresh', version: '0.1.0', title: 'Fresh', description: '新技能摘要', tags: ['hr'] },
         { id: 's-cur', slug: 'current', version: '1.0.0', title: 'Current' },
         { id: 's-old', slug: 'stale', version: '1.1.0', title: 'Stale' },
         { id: 's-loc', slug: 'local-only', version: '2.0.0', title: 'Clash' },
@@ -62,7 +62,7 @@ test('buildStatus classifies skills and agents against local files', async () =>
     },
     '/plugin/agents': {
       agents: [
-        { id: 'assistant', name: '助手', version: 2 },
+        { id: 'assistant', name: '助手', description: '日常问答', version: 2 },
         { id: 'homemade', name: '土制', version: 1 },
         { id: 'missing-bot', name: '新来的', version: 1 },
       ],
@@ -80,12 +80,17 @@ test('buildStatus classifies skills and agents against local files', async () =>
   assert.equal(bySlug.fresh.state, 'missing')
   assert.equal(bySlug.fresh.localVersion, null)
   assert.equal(bySlug.fresh.remoteVersion, '0.1.0')
+  assert.equal(bySlug.fresh.summary, '新技能摘要')
+  assert.deepEqual(bySlug.fresh.tags, ['hr'])
+  assert.equal(bySlug.fresh.kind, 'skill')
   assert.equal(bySlug.current.state, 'current')
   assert.equal(bySlug.stale.state, 'update')
   assert.equal(bySlug['local-only'].state, 'conflict')
   const byId = Object.fromEntries(snap.agents.map((a) => [a.id, a]))
   assert.equal(byId.assistant.state, 'current')
   assert.equal(byId.assistant.title, '助手')
+  assert.equal(byId.assistant.summary, '日常问答')
+  assert.equal(byId.assistant.kind, 'agent')
   assert.equal(byId.homemade.state, 'conflict')
   assert.equal(byId['missing-bot'].state, 'missing')
 })

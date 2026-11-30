@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-fs-sandbox-read",
   "description": "平台 overlay：在 dsh-fs-sandbox 写入围栏之上，把 stat/read/list/watch 限制在 session workspace（不含 /tmp）",
-  "version": "0.1.0",
+  "version": "0.2.3-alpha.2",
   "private": true,
   "type": "module",
   "main": "src/index.ts",

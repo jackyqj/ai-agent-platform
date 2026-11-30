@@ -6,8 +6,9 @@ import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } 
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { readClientBuildRecord } from '../dsh-source/scripts/client-build-environment.ts'
+import { pnpmInvocation } from '../dsh-source/scripts/pnpm-invocation.ts'
 import { releaseFamily, tarballName, type ReleaseMember } from '../dsh-source/scripts/release/families.ts'
-import { run } from '../dsh-source/scripts/release/process.ts'
+import { runConcurrent } from '../dsh-source/scripts/release/process.ts'
 import { PUBLISH_ORDER_FILE, tarballFiles } from '../dsh-source/scripts/release/tarball.ts'
 
 const EXPECTED_TITLE = '小彼恩dsh'
@@ -33,7 +34,7 @@ function deepseekMembers(root: string, patterns: readonly string[]): ReleaseMemb
   return members
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const { values } = parseArgs({
     options: { out: { type: 'string' } },
     allowPositionals: false,
@@ -59,7 +60,8 @@ function main(): void {
 
   const order: string[] = []
   for (const member of members) {
-    run('pnpm', ['--dir', member.directory, 'pack', '--pack-destination', destination])
+    const invocation = pnpmInvocation(['--dir', member.directory, 'pack', '--pack-destination', destination])
+    await runConcurrent(invocation.command, invocation.args)
     const filename = tarballName(member)
     const tarball = join(destination, filename)
     if (!existsSync(tarball)) throw new Error(`${member.name} produced no tarball at ${tarball}`)
@@ -70,4 +72,7 @@ function main(): void {
   console.log(`bienen pack: ${String(order.length)} tarball(s) in ${destination}`)
 }
 
-main()
+main().catch((error: unknown) => {
+  console.error(error)
+  process.exitCode = 1
+})

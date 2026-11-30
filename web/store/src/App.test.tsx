@@ -194,12 +194,26 @@ describe('App', () => {
     const client = fakeClient({
       me: vi.fn(async () => ({ id: 'u-hr-1', name: 'HR', role: 'employee', dept: '人事' })),
       listGraphs: vi.fn(async () => ({ graphs: [{ id: 'invoice-pack', name: '发票摘要', description: '拉数再写' }] })),
+      runGraph: vi.fn(async () => ({
+        run: { id: 'r1', graphId: 'invoice-pack', status: 'done', result: '摘要完成', steps: [] },
+      })),
     });
-    await loginAs(client);
+    const user = await loginAs(client);
     expect(screen.getByRole('heading', { name: '组合产品' })).toBeInTheDocument();
     expect(screen.getByText('发票摘要')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '运行' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '打开运行' })).toBeInTheDocument();
     expect(screen.queryByText('连接器 / 工具 / 组合图')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '打开运行' }));
+    const panel = screen.getByRole('dialog', { name: '发票摘要' });
+    expect(panel).toHaveAttribute('aria-modal', 'true');
+    const task = within(panel).getByPlaceholderText('输入任务…');
+    expect(task).toHaveFocus();
+    await user.type(task, '查 INV-1');
+    await user.click(within(panel).getByRole('button', { name: '运行' }));
+    await waitFor(() => expect(within(panel).getByText('摘要完成')).toBeInTheDocument());
+    expect(client.runGraph).toHaveBeenCalledWith('invoice-pack', '查 INV-1');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '发票摘要' })).not.toBeInTheDocument());
   });
 
   it('restores a stored session and shows agents for a non-admin', async () => {
@@ -262,8 +276,10 @@ describe('App', () => {
       })),
     });
     const user = await loginAs(client);
-    expect(screen.getByText('我的对话')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /继续.*通用助手/ }));
+    expect(screen.queryByRole('heading', { name: '我的对话' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /对话/ }));
+    expect(screen.getByRole('heading', { name: '我的对话' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '打开 通用助手（通用助手 · 进行中）' }));
     await waitFor(() => expect(screen.getByRole('button', { name: '回市集' })).toBeInTheDocument());
     expect(client.createSession).not.toHaveBeenCalled();
   });
@@ -285,11 +301,36 @@ describe('App', () => {
     expect(screen.getByRole('tab', { name: '调查' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '待审批' })).toBeInTheDocument();
     expect(screen.queryByText('审计查询')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: '配置' }));
+    expect(screen.getByRole('heading', { name: 'Agent 管理' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '配额策略' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '配额' }));
+    expect(screen.getByRole('heading', { name: '配额策略' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Agent 管理' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: '知识库' }));
     expect(screen.getByRole('heading', { name: '索引状态' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '文档' })).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: '调查' }));
-    expect(screen.getByText('审计')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /用户/ })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '审计' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '审计' }));
+    expect(screen.getByRole('heading', { name: '审计' })).toBeInTheDocument();
+  });
+
+  it('keeps the knowledge catalog collapsed until opened', async () => {
+    const client = fakeClient({
+      me: vi.fn(async () => ({ id: 'u-hr-1', name: 'HR', role: 'employee', dept: '人事' })),
+      listAgents: vi.fn(async () => ({ agents: [assistant] })),
+      listKbDocuments: vi.fn(async () => ({
+        documents: [{ name: 'leave.md', format: 'md', sizeBytes: 12, updatedAt: '', visibility: { classification: 'internal' as const, departments: ['*'], roles: [] }, indexed: true, chunkCount: 3 }],
+      })),
+    });
+    const user = await loginAs(client);
+    await user.click(screen.getByRole('link', { name: '知识库' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /浏览目录/ })).toBeInTheDocument());
+    expect(screen.queryByText('leave.md')).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText('知识库检索'), '年假');
+    expect(screen.queryByRole('heading', { name: '检索结果' })).not.toBeInTheDocument();
   });
 
   it('asks for confirmation before disabling a user', async () => {
@@ -342,13 +383,14 @@ describe('App', () => {
       })),
     });
     const user = await loginAs(client);
+    await user.click(screen.getByRole('link', { name: /对话/ }));
     expect(screen.getByText('通用助手 · 年假有多少天')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /继续.*通用助手 · 年假有多少天/ }));
+    await user.click(screen.getByRole('button', { name: '打开 通用助手 · 年假有多少天（通用助手 · 进行中）' }));
     await waitFor(() => expect(screen.getByText('你好，有什么可以帮你？')).toBeInTheDocument());
     expect(client.listTasks).toHaveBeenCalled();
   });
 
-  it('deletes a conversation from the sidebar', async () => {
+  it('deletes a conversation from the conversations page', async () => {
     const client = fakeClient({
       listAgents: vi.fn(async () => ({ agents: [assistant] })),
       listSessions: vi.fn(async () => ({
@@ -356,6 +398,7 @@ describe('App', () => {
       })),
     });
     const user = await loginAs(client);
+    await user.click(screen.getByRole('link', { name: /对话/ }));
     await user.click(screen.getByRole('button', { name: /删除.*通用助手/ }));
     await waitFor(() => expect(client.closeSession).toHaveBeenCalledWith('sess-del'));
   });
@@ -364,6 +407,9 @@ describe('App', () => {
     const client = fakeClient({
       admin: {
         ...fakeClient().admin,
+        users: vi.fn(async () => ({
+          users: [{ id: 'u-hr-1', name: 'HR', dept: '人事', role: 'employee', status: 'active' }],
+        })),
         sessions: vi.fn(async () => ({
           sessions: [{ id: 'sess-9', userId: 'u-hr-1', userName: 'HR', dept: '人事', agentPresetId: 'assistant', status: 'active', createdAt: '2026-08-21T00:00:00Z' }],
         })),
@@ -376,6 +422,7 @@ describe('App', () => {
     const user = await loginAs(client);
     await user.click(screen.getByRole('link', { name: '管理' }));
     await user.click(screen.getByRole('tab', { name: '调查' }));
+    await user.click(screen.getByRole('button', { name: '查看 HR 的会话' }));
     const table = screen.getByRole('table');
     await user.click(within(table).getByText('HR'));
     await waitFor(() => expect(screen.getByText(/session.create/)).toBeInTheDocument());
@@ -457,9 +504,10 @@ describe('App', () => {
       })),
     });
     const user = await loginAs(client);
+    expect(screen.queryByLabelText('个人队列')).not.toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: /对话/ }));
     expect(screen.getByRole('heading', { name: '我的对话' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '打开' }));
+    await user.click(screen.getByRole('button', { name: '打开 通用助手（通用助手 · 进行中）' }));
     await waitFor(() => expect(screen.getByRole('button', { name: '回市集' })).toBeInTheDocument());
   });
 
@@ -473,7 +521,8 @@ describe('App', () => {
     });
     const user = await loginAs(client);
     await user.click(screen.getByRole('link', { name: '知识库' }));
-    await waitFor(() => expect(screen.getByRole('heading', { name: '只读检索' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('heading', { name: '知识库' })).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /浏览目录/ }));
     expect(screen.getByText('leave.md')).toBeInTheDocument();
     expect(client.listKbDocuments).toHaveBeenCalled();
   });
@@ -501,6 +550,7 @@ describe('App', () => {
       addFavorite: vi.fn(async () => ({ ids: ['assistant'] })),
     });
     const user = await loginAs(client);
+    await user.click(screen.getByRole('button', { name: '详情' }));
     await user.click(screen.getByRole('button', { name: '收藏 通用助手' }));
     await waitFor(() => expect(client.addFavorite).toHaveBeenCalledWith('assistant'));
   });

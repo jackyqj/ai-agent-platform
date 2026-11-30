@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>小彼恩 DSH · A+B 首发主路径</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --coral: #ef5b2b;
+      --coral-deep: #d94a1f;
+      --sun: #f5b041;
+      --cream: #fff8f0;
+      --paper: #ffffff;
+      --ink: #2c2416;
+      --muted: #7a6f62;
+      --leaf: #4f9d6a;
+      --sky: #3f9bb8;
+      --sand: #f3e6d6;
+      --line: rgba(44, 36, 22, 0.08);
+      --shadow: 0 18px 50px rgba(120, 60, 20, 0.12);
+      --font: "Noto Sans SC", system-ui, sans-serif;
+      --display: "Fredoka", "Noto Sans SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 480px at 8% -8%, #ffe2b8 0%, transparent 55%),
+        radial-gradient(800px 360px at 100% 0%, #ffd0bc 0%, transparent 50%),
+        var(--cream);
+    }
+    .page { max-width: 1280px; margin: 0 auto; padding: 24px 20px 72px; }
+    a { color: var(--coral-deep); }
+    .brand-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--coral); color: #fff;
+      padding: 7px 12px; border-radius: 999px;
+      font-family: var(--display); font-weight: 600; font-size: 14px;
+    }
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(26px, 3.6vw, 38px);
+      margin: 12px 0 8px; line-height: 1.15;
+    }
+    .lede { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 70ch; margin: 0 0 18px; }
+
+    .decision {
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px; margin-bottom: 18px;
+    }
+    @media (max-width: 900px) { .decision { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--paper); border: 1px solid var(--line);
+      border-radius: 22px; padding: 16px; box-shadow: var(--shadow);
+    }
+    .card h2 { margin: 0 0 8px; font-size: 15px; font-family: var(--display); }
+    .card p, .card li { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .card ul { margin: 0; padding-left: 18px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      background: #ffe8dc; color: var(--coral-deep);
+    }
+    .pill.ok { background: #e4f6ea; color: #2f7a4a; }
+    .pill.mute { background: var(--sand); color: var(--muted); }
+
+    .flow {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0 0;
+    }
+    @media (max-width: 900px) { .flow { grid-template-columns: 1fr 1fr; } }
+    .step {
+      background: #fffaf4; border: 1px dashed var(--line);
+      border-radius: 14px; padding: 10px; font-size: 12px; color: var(--muted);
+    }
+    .step b { display: block; color: var(--ink); margin-bottom: 4px; font-size: 12px; }
+
+    .view-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px;
+      position: sticky; top: 8px; z-index: 10;
+      background: rgba(255,248,240,.88); backdrop-filter: blur(8px);
+      padding: 8px; border-radius: 999px; border: 1px solid var(--line);
+    }
+    .view-tab {
+      border: 0; cursor: pointer; border-radius: 999px;
+      padding: 9px 14px; font: 600 13px/1 var(--font); color: var(--muted); background: transparent;
+    }
+    .view-tab.active { background: var(--coral); color: #fff; }
+
+    .mock {
+      border-radius: 28px; overflow: hidden; border: 1px solid var(--line);
+      box-shadow: var(--shadow); background: #fff; min-height: 640px;
+    }
+    .mock-top {
+      height: 36px; background: linear-gradient(180deg, #f7f2ea, #efe6d8);
+      display: flex; align-items: center; gap: 7px; padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #ff7b6a; } .dot.y { background: #ffc14d; } .dot.g { background: #68d391; }
+    .mock-url { margin-left: 10px; font-size: 11px; color: var(--muted);
+      background: rgba(255,255,255,.7); padding: 4px 10px; border-radius: 999px; }
+
+    .app { display: grid; grid-template-columns: 220px 1fr; height: 604px; }
+    .app.chat { grid-template-columns: 220px 1fr 250px; }
+    @media (max-width: 980px) {
+      .app, .app.chat { grid-template-columns: 1fr; }
+      .sidebar, .rail { display: none !important; }
+    }
+
+    .sidebar {
+      background: #fffaf4; border-right: 1px solid var(--line);
+      padding: 14px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .logo-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px 12px; }
+    .logo-mark {
+      width: 32px; height: 32px; border-radius: 12px; background: var(--coral); color: #fff;
+      display: grid; place-items: center; font-family: var(--display); font-weight: 700;
+    }
+    .logo-text { font-weight: 700; font-size: 14px; }
+    .logo-text span { display: block; font-size: 10px; color: var(--muted); font-weight: 500; }
+    .nav-item {
+      display: flex; align-items: center; gap: 8px; padding: 9px 10px;
+      border-radius: 12px; font-size: 13px; color: var(--muted); cursor: pointer; border: 0; background: transparent; width: 100%; text-align: left;
+    }
+    .nav-item.active { background: #ffe8dc; color: var(--coral-deep); font-weight: 600; }
+    .nav-item .badge {
+      margin-left: auto; background: var(--coral); color: #fff;
+      font-size: 10px; border-radius: 999px; padding: 2px 6px;
+    }
+    .quota {
+      margin-top: auto; background: #fff; border: 1px solid var(--line);
+      border-radius: 14px; padding: 10px; font-size: 11px; color: var(--muted);
+    }
+    .quota strong { display: block; color: var(--ink); margin-bottom: 4px; font-size: 12px; }
+    .bar { height: 6px; border-radius: 999px; background: #f0e4d6; overflow: hidden; margin-top: 8px; }
+    .bar i { display: block; width: 42%; height: 100%; background: linear-gradient(90deg, var(--coral), var(--sun)); }
+
+    .screen { display: none; min-width: 0; background: #fff; }
+    .screen.on { display: flex; flex-direction: column; }
+
+    .gallery { padding: 16px; overflow: auto; flex: 1;
+      background: radial-gradient(600px 200px at 80% 0%, #ffe5c8, transparent 60%), #fff;
+    }
+    .gallery-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 8px; }
+    .gallery-head h3 { margin: 0; font-family: var(--display); font-size: 22px; }
+    .gallery-head p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .filter {
+      font-size: 11px; padding: 6px 10px; border-radius: 999px; cursor: pointer;
+      background: #fff; border: 1px solid var(--line); color: var(--muted);
+    }
+    .filter.on { background: var(--coral); color: #fff; border-color: transparent; }
+    .agent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .agent-grid { grid-template-columns: 1fr; } }
+    .agent-card {
+      border: 1px solid var(--line); border-radius: 18px; padding: 14px;
+      background: linear-gradient(180deg, #fff, #fff8f1);
+      display: flex; flex-direction: column; gap: 8px; min-height: 158px;
+    }
+    .agent-card .avatar {
+      width: 40px; height: 40px; border-radius: 14px; background: #ffe8dc;
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .agent-card h4 { margin: 0; font-size: 14px; }
+    .agent-card p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; flex: 1; }
+    .agent-card .meta { font-size: 11px; color: var(--sky); }
+    .use {
+      align-self: start; border: 0; background: var(--sun); color: #5a3a00;
+      border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .chip-btn, .ghost-btn {
+      border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip-btn { border: 0; background: var(--coral); color: #fff; }
+    .ghost-btn { border: 1px solid var(--line); background: #fff; color: var(--muted); }
+
+    .main-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1px solid var(--line); gap: 10px;
+    }
+    .main-head h3 { margin: 0; font-size: 14px; }
+    .main-head p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+    .msg { flex: 1; overflow: auto; padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+    .bubble { max-width: 88%; padding: 10px 12px; border-radius: 16px; font-size: 13px; line-height: 1.55; }
+    .bubble.user { margin-left: auto; background: #ffe8dc; border-bottom-right-radius: 6px; }
+    .bubble.bot { background: #f6f1ea; border-bottom-left-radius: 6px; }
+    .bubble .meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .composer {
+      margin: 0 16px 16px; border: 1px solid var(--line); border-radius: 18px;
+      padding: 12px; background: #fffdf9;
+    }
+    .composer textarea {
+      width: 100%; border: 0; resize: none; outline: none; background: transparent;
+      font: 13px/1.5 var(--font); color: var(--ink); min-height: 44px;
+    }
+    .composer-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
+    .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tool { font-size: 11px; padding: 5px 8px; border-radius: 999px; background: var(--sand); color: var(--muted); }
+
+    .rail {
+      background: #fffaf4; border-left: 1px solid var(--line);
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .mini {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px;
+    }
+    .mini h5 { margin: 0 0 6px; font-size: 12px; }
+    .mini p { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.45; }
+    .status {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; color: var(--leaf); font-weight: 600;
+    }
+    .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--leaf); }
+
+    .mvp {
+      margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    @media (max-width: 900px) { .mvp { grid-template-columns: 1fr; } }
+    .mvp h2 { margin: 0 0 10px; font-family: var(--display); font-size: 18px; }
+    .mvp table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .mvp th, .mvp td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .mvp th { color: var(--coral-deep); font-size: 11px; }
+    .yes { color: #2f7a4a; font-weight: 700; }
+    .no { color: #a0a0a0; }
+    .note { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="brand-chip">已选型 · A+B 首发</div>
+    <h1>森米工作台 = 市集发现 + 对话执行</h1>
+    <p class="lede">
+      同一壳、两个主视图：默认进 <strong>Agent 市集</strong>降低冷启动；选用后进入 <strong>对话工作台</strong>（左导航 / 中对话 / 右工件与审批）。
+      C 任务指挥台与 D 伴读助手延后。下方可切换两个视图预览主路径。
+    </p>
+
+    <div class="decision">
+      <div class="card">
+        <div class="pills">
+          <span class="pill ok">决策：A+B</span>
+          <span class="pill">企业员工 Web 门户</span>
+          <span class="pill mute">C/D 延后</span>
+        </div>
+        <h2>页面流</h2>
+        <div class="flow">
+          <div class="step"><b>1 SSO 登录</b>钉钉身份进门户</div>
+          <div class="step"><b>2 市集发现</b>按场景选 Agent</div>
+          <div class="step"><b>3 进入对话</b>带 Agent 上下文</div>
+          <div class="step"><b>4 引用/工件</b>右栏可导出</div>
+          <div class="step"><b>5 敏感审批</b>闸门后继续</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>首发范围（MVP）</h2>
+        <ul>
+          <li><strong>做</strong>：市集列表/筛选/详情、选用开聊、会话历史、知识库引用条、基础审批入口、今日额度条</li>
+          <li><strong>不做</strong>：工作流画布、定时任务看板、家长 C 端壳、员工自建提审（可后置）</li>
+          <li><strong>Agent 包</strong>：绘本解析、客服话术、社群文案、内容质检（+ 通用助手兜底）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="view-tabs">
+      <button class="view-tab active" data-view="store">视图 · Agent 市集</button>
+      <button class="view-tab" data-view="chat">视图 · 对话工作台</button>
+      <a class="view-tab" href="./dsh-client.html" style="text-decoration:none;display:inline-flex;align-items:center">小彼恩dsh 客户端 →</a>
+      <a class="view-tab" href="./index.html" style="text-decoration:none;display:inline-flex;align-items:center">← 四套对照</a>
+    </div>
+
+    <div class="mock">
+      <div class="mock-top">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="mock-url" id="urlLabel">dsh.xiaobien.internal / Agent 市集</span>
+      </div>
+
+      <div class="app" id="appShell">
+        <aside class="sidebar">
+          <div class="logo-row">
+            <div class="logo-mark">彼</div>
+            <div class="logo-text">小彼恩 DSH<span>森米工作台</span></div>
+          </div>
+          <button class="nav-item" id="navStore" type="button"><span>🏪</span>Agent 市集</button>
+          <button class="nav-item" id="navChat" type="button"><span>💬</span>对话</button>
+          <button class="nav-item" type="button" disabled style="opacity:.55"><span>📚</span>知识库</button>
+          <button class="nav-item" type="button" disabled style="opacity:.55"><span>✅</span>审批<span class="badge">2</span></button>
+          <button class="nav-item" type="button" disabled style="opacity:.45"><span>📊</span>用量</button>
+          <div class="quota">
+            <strong>今日额度 · 内容组</strong>
+            已用 42% · 剩余可用至明日 00:00
+            <div class="bar"><i></i></div>
+          </div>
+        </aside>
+
+        <!-- STORE -->
+        <section class="screen on" id="screenStore">
+          <div class="gallery">
+            <div class="gallery-head">
+              <div>
+                <h3>今天想让森米帮你做什么？</h3>
+                <p>按部门场景挑选 Agent，一键进入对话工作台</p>
+              </div>
+              <button class="ghost-btn" type="button">我的收藏</button>
+            </div>
+            <div class="filters">
+              <span class="filter on">全部</span>
+              <span class="filter">内容教研</span>
+              <span class="filter">客服售后</span>
+              <span class="filter">市场增长</span>
+              <span class="filter">推荐</span>
+            </div>
+            <div class="agent-grid">
+              <article class="agent-card">
+                <div class="avatar">📖</div>
+                <h4>绘本解析官</h4>
+                <p>按年龄段生成伴读指引、词汇表、开放式提问，对齐「趣·美·思」。</p>
+                <div class="meta">审批：无 · 知识库：教研</div>
+                <button class="use" type="button" data-open-chat="绘本解析官">开始使用</button>
+              </article>
+              <article class="agent-card">
+                <div class="avatar">🎧</div>
+                <h4>客服话术森米</h4>
+                <p>点读笔 / 一体机售后问答，引用官方手册与历史工单口径。</p>
+                <div class="meta">审批：无 · 知识库：售后</div>
+                <button class="use" type="button" data-open-chat="客服话术森米">开始使用</button>
+              </article>
+              <article class="agent-card">
+                <div class="avatar">✨</div>
+                <h4>社群文案官</h4>
+                <p>天猫 / 抖音 / 私域短文案，自动对齐品牌禁语与话术库。</p>
+                <div class="meta">审批：导出外链需确认</div>
+                <button class="use" type="button" data-open-chat="社群文案官">开始使用</button>
+              </article>
+              <article class="agent-card">
+                <div class="avatar">🧪</div>
+                <h4>内容质检员</h4>
+                <p>检查音频文案、敏感词、年龄适宜性，输出可勾选修改清单。</p>
+                <div class="meta">审批：无 · 工具：文档</div>
+                <button class="use" type="button" data-open-chat="内容质检员">开始使用</button>
+              </article>
+              <article class="agent-card">
+                <div class="avatar">💬</div>
+                <h4>通用助手</h4>
+                <p>未命中场景时的兜底对话；可随时从工作台切回市集换专用 Agent。</p>
+                <div class="meta">审批：无 · 试点底座</div>
+                <button class="use" type="button" data-open-chat="通用助手">开始使用</button>
+              </article>
+              <article class="agent-card" style="opacity:.72">
+                <div class="avatar">🏃</div>
+                <h4>阅读马拉松助理</h4>
+                <p>活动话术与异常反馈分类 —— 首发后第二批上架。</p>
+                <div class="meta">状态：待上架</div>
+                <button class="use" type="button" disabled style="opacity:.5">即将推出</button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAT -->
+        <section class="screen" id="screenChat" style="display:none">
+          <div class="main-head">
+            <div>
+              <h3 id="chatTitle">绘本解析官</h3>
+              <p>来自市集选用 · 模型路由按目录配置 · 工具：知识库 / 导出</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="ghost-btn" type="button" id="backStore">回市集</button>
+              <button class="chip-btn" type="button">新对话</button>
+            </div>
+          </div>
+          <div class="msg">
+            <div class="bubble user">帮我写一份给 4 岁家长的牛津树 L3 伴读指引，语气温暖，突出「趣·美·思」。</div>
+            <div class="bubble bot">
+              <div class="meta">森米 · 已引用知识库 3 条</div>
+              今天的伴读可以走三步：先玩声音（趣），再看画面细节（美），最后问一个开放问题（思）。我已按 L3 词汇量控制难度；右侧工件可导出家长海报或社群短文。
+            </div>
+          </div>
+          <div class="composer">
+            <textarea>继续：加上 10 分钟亲子互动脚本</textarea>
+            <div class="composer-bar">
+              <div class="tools">
+                <span class="tool">📎 附件</span>
+                <span class="tool">📚 知识库</span>
+                <span class="tool">🔧 工具</span>
+              </div>
+              <button class="chip-btn" type="button">发送</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="rail" id="chatRail" style="display:none">
+          <div class="status"><i></i>运行中 · 可中断</div>
+          <div class="mini">
+            <h5>工件 · 伴读指引</h5>
+            <p>Markdown 预览 · 导出 PDF / 社群图</p>
+          </div>
+          <div class="mini">
+            <h5>引用</h5>
+            <p>① 牛津树 L3 教研说明<br/>② 幸福力模型·第三层<br/>③ 品牌话术库·家长端</p>
+          </div>
+          <div class="mini">
+            <h5>待审批</h5>
+            <p>若导出外链，将通知内容组长确认后继续。</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="mvp">
+      <div class="card">
+        <h2>功能清单 · 首发必做</h2>
+        <table>
+          <thead><tr><th>能力</th><th>来源</th><th>界面</th></tr></thead>
+          <tbody>
+            <tr><td>Agent 目录列表 / 可见性 / 上架</td><td>控制面 Catalog</td><td>市集</td></tr>
+            <tr><td>场景筛选 + 卡片详情</td><td>目录元数据标签</td><td>市集</td></tr>
+            <tr><td>选用 Agent 开会话</td><td>DSH session + preset</td><td>市集→对话</td></tr>
+            <tr><td>多轮对话 / 中断</td><td>DSH agent loop</td><td>工作台</td></tr>
+            <tr><td>知识库引用展示</td><td>RAG MCP</td><td>右栏</td></tr>
+            <tr><td>敏感工具审批入口</td><td>审批服务</td><td>右栏 / 铃铛</td></tr>
+            <tr><td>配额条（用户/部门）</td><td>配额服务</td><td>左栏底</td></tr>
+            <tr><td>SSO（钉钉）</td><td>边缘 OIDC</td><td>登录</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>明确延后</h2>
+        <table>
+          <thead><tr><th>项</th><th>归属</th><th>首发</th></tr></thead>
+          <tbody>
+            <tr><td>工作流画布 / 任务看板</td><td>方案 C</td><td class="no">延后</td></tr>
+            <tr><td>定时任务运营视图</td><td>方案 C</td><td class="no">延后</td></tr>
+            <tr><td>家长伴读 C 端壳</td><td>方案 D</td><td class="no">延后</td></tr>
+            <tr><td>员工自建 Agent 提审</td><td>商店后续</td><td class="no">延后</td></tr>
+            <tr><td>完整审计报表页</td><td>管理后台</td><td class="no">可只读入口</td></tr>
+            <tr><td>语音通话模式</td><td>豆包式体验</td><td class="no">延后</td></tr>
+          </tbody>
+        </table>
+        <p class="note" style="margin-top:12px;margin-bottom:0">
+          实现映射：市集 UI ↔ issue 12 前端商店；对话壳 ↔ Web 门户；审批/配额挂钩 14 / 16。
+          视觉令牌沿用对照页：珊瑚橙 <code>#EF5B2B</code>、奶油底、大圆角。
+        </p>
+      </div>
+    </div>
+
+    <p class="note">
+      选型记录：在四套方案中确认 <strong>A+B 先上</strong>。对照页见 <a href="./index.html">index.html</a>。
+    </p>
+  </div>
+
+  <script>
+    const appShell = document.getElementById("appShell");
+    const screenStore = document.getElementById("screenStore");
+    const screenChat = document.getElementById("screenChat");
+    const chatRail = document.getElementById("chatRail");
+    const urlLabel = document.getElementById("urlLabel");
+    const chatTitle = document.getElementById("chatTitle");
+    const navStore = document.getElementById("navStore");
+    const navChat = document.getElementById("navChat");
+    const tabs = document.querySelectorAll(".view-tab[data-view]");
+
+    function showStore() {
+      screenStore.classList.add("on");
+      screenStore.style.display = "flex";
+      screenChat.classList.remove("on");
+      screenChat.style.display = "none";
+      chatRail.style.display = "none";
+      appShell.classList.remove("chat");
+      urlLabel.textContent = "dsh.xiaobien.internal / Agent 市集";
+      navStore.classList.add("active");
+      navChat.classList.remove("active");
+      tabs.forEach((t) => t.classList.toggle("active", t.dataset.view === "store"));
+    }
+
+    function showChat(name) {
+      if (name) chatTitle.textContent = name;
+      screenStore.classList.remove("on");
+      screenStore.style.display = "none";
+      screenChat.classList.add("on");
+      screenChat.style.display = "flex";
+      chatRail.style.display = "flex";
+      appShell.classList.add("chat");
+      urlLabel.textContent = "dsh.xiaobien.internal / 对话 · " + chatTitle.textContent;
+      navChat.classList.add("active");
+      navStore.classList.remove("active");
+      tabs.forEach((t) => t.classList.toggle("active", t.dataset.view === "chat"));
+    }
+
+    tabs.forEach((t) => t.addEventListener("click", () => {
+      if (t.dataset.view === "store") showStore();
+      else showChat();
+    }));
+    navStore.addEventListener("click", showStore);
+    navChat.addEventListener("click", () => showChat());
+    document.getElementById("backStore").addEventListener("click", showStore);
+    document.querySelectorAll("[data-open-chat]").forEach((btn) => {
+      btn.addEventListener("click", () => showChat(btn.getAttribute("data-open-chat")));
+    });
+    showStore();
+  </script>
+</body>
+</html>

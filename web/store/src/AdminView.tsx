@@ -7,11 +7,23 @@ import { Badge, ConfirmBar, Empty, LiveDot, LoadError, permBadge, RunStatusBadge
 import { fmtTs, shortId } from './util';
 import type { AdminPane, AppState, KbClassification, KbVisibility } from './types';
 
-const TABS: { id: AdminPane; label: string; desc: string; hash: string }[] = [
-  { id: 'workbench', label: '工作台', desc: '待办 · 用量 · 实例', hash: '#admin' },
-  { id: 'config', label: '配置', desc: 'Agent · 配额 · 权限', hash: '#admin/config' },
-  { id: 'kb', label: '知识库', desc: '文档 · 索引 · 试搜', hash: '#admin/kb' },
-  { id: 'investigate', label: '调查', desc: '用户 · 会话 · 审计', hash: '#admin/investigate' },
+const TABS: { id: AdminPane; label: string; hash: string }[] = [
+  { id: 'workbench', label: '工作台', hash: '#admin' },
+  { id: 'config', label: '配置', hash: '#admin/config' },
+  { id: 'kb', label: '知识库', hash: '#admin/kb' },
+  { id: 'investigate', label: '调查', hash: '#admin/investigate' },
+];
+
+type ConfigSection = 'agents' | 'catalog' | 'scheduled' | 'quota' | 'rbac' | 'roles' | 'models';
+
+const CONFIG_SECTIONS: { id: ConfigSection; label: string }[] = [
+  { id: 'agents', label: 'Agent' },
+  { id: 'catalog', label: '目录' },
+  { id: 'scheduled', label: '定时' },
+  { id: 'quota', label: '配额' },
+  { id: 'rbac', label: '权限' },
+  { id: 'roles', label: '角色' },
+  { id: 'models', label: '模型' },
 ];
 
 const PRESETS = ['assistant', 'hr-assistant', 'report-builder', 'doc-search'];
@@ -115,12 +127,10 @@ export default function AdminView({ state, act, kbOnly = false }: Props) {
 
   return (
     <div className="admin">
-      <header className="admin-hero">
-        <p className="eyebrow">运维控制台</p>
+      <header className="admin-hero admin-hero--compact">
         <h1>管理后台</h1>
-        <p className="lead">工作台处理待办与实例，配置管目录与配额，知识库管语料，调查查会话与审计。</p>
       </header>
-      <nav className="admin-tabs admin-tabs--4" role="tablist" aria-label="管理分区">
+      <nav className="admin-tabs admin-tabs--4 admin-tabs--labels" role="tablist" aria-label="管理分区">
         {TABS.map((t) => (
           <a
             key={t.id}
@@ -132,7 +142,6 @@ export default function AdminView({ state, act, kbOnly = false }: Props) {
             onClick={(e) => { e.preventDefault(); setPane(t.id, t.hash); }}
           >
             <span className="admin-tab-label">{t.label}</span>
-            <span className="admin-tab-desc">{t.desc}</span>
           </a>
         ))}
       </nav>
@@ -148,26 +157,123 @@ export default function AdminView({ state, act, kbOnly = false }: Props) {
           </div>
         ) : null}
         {pane === 'config' ? (
-          <>
-            <AgentsSection state={state} act={act} onUnpublish={(id, name) => setPending({ kind: 'unpublish', id, name })} onRemove={(id, name) => setPending({ kind: 'delete', id, name })} />
-            <CatalogSection state={state} act={act} />
-            <ScheduledSection state={state} />
-            <QuotaSection state={state} act={act} />
-            <RbacSection state={state} act={act} />
-            <RolesSection state={state} act={act} />
-            <ModelsSection state={state} />
-          </>
+          <ConfigDesk
+            state={state}
+            act={act}
+            onUnpublish={(id, name) => setPending({ kind: 'unpublish', id, name })}
+            onRemove={(id, name) => setPending({ kind: 'delete', id, name })}
+          />
         ) : null}
         {pane === 'kb' ? (
           <KbDesk state={state} act={act} onDelete={(name) => setPending({ kind: 'kb-delete', name })} />
         ) : null}
         {pane === 'investigate' ? (
-          <>
-            <UsersSection state={state} act={act} onDisable={(id, name) => setPending({ kind: 'disable', id, name })} />
-            <SessionsInvestigate state={state} act={act} />
-            <AuditSection state={state} act={act} />
-          </>
+          <InvestigateDesk
+            state={state}
+            act={act}
+            onDisable={(id, name) => setPending({ kind: 'disable', id, name })}
+          />
         ) : null}
+      </div>
+    </div>
+  );
+}
+
+type InvestigateSection = 'users' | 'sessions' | 'audit';
+
+const INVESTIGATE_SECTIONS: { id: InvestigateSection; label: string }[] = [
+  { id: 'users', label: '用户' },
+  { id: 'sessions', label: '会话' },
+  { id: 'audit', label: '审计' },
+];
+
+function ConfigDesk({
+  state,
+  act,
+  onUnpublish,
+  onRemove,
+}: Props & { onUnpublish: (id: string, name: string) => void; onRemove: (id: string, name: string) => void }) {
+  const [section, setSection] = useState<ConfigSection>('agents');
+
+  return (
+    <div className="admin-config">
+      <nav className="admin-subnav" aria-label="配置分区">
+        {CONFIG_SECTIONS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            className={'admin-subnav-item' + (section === s.id ? ' active' : '')}
+            aria-pressed={section === s.id}
+            onClick={() => setSection(s.id)}
+          >
+            {s.label}
+          </button>
+        ))}
+      </nav>
+      <div className="admin-config-body">
+        <div hidden={section !== 'agents'}>
+          <AgentsSection state={state} act={act} onUnpublish={onUnpublish} onRemove={onRemove} />
+        </div>
+        <div hidden={section !== 'catalog'}>
+          <CatalogSection state={state} act={act} />
+        </div>
+        <div hidden={section !== 'scheduled'}>
+          <ScheduledSection state={state} />
+        </div>
+        <div hidden={section !== 'quota'}>
+          <QuotaSection state={state} act={act} />
+        </div>
+        <div hidden={section !== 'rbac'}>
+          <RbacSection state={state} act={act} />
+        </div>
+        <div hidden={section !== 'roles'}>
+          <RolesSection state={state} act={act} />
+        </div>
+        <div hidden={section !== 'models'}>
+          <ModelsSection state={state} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InvestigateDesk({
+  state,
+  act,
+  onDisable,
+}: Props & { onDisable: (id: string, name: string) => void }) {
+  const [section, setSection] = useState<InvestigateSection>('users');
+
+  return (
+    <div className="admin-config">
+      <nav className="admin-subnav" aria-label="调查分区">
+        {INVESTIGATE_SECTIONS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            className={'admin-subnav-item' + (section === s.id ? ' active' : '')}
+            aria-pressed={section === s.id}
+            onClick={() => setSection(s.id)}
+          >
+            {s.label}
+          </button>
+        ))}
+      </nav>
+      <div className="admin-config-body">
+        <div hidden={section !== 'users'}>
+          <UsersSection
+            state={state}
+            act={act}
+            onDisable={onDisable}
+            onOpenSessions={() => setSection('sessions')}
+          />
+        </div>
+        <div hidden={section !== 'sessions'}>
+          <SessionsInvestigate state={state} act={act} />
+        </div>
+        <div hidden={section !== 'audit'}>
+          <AuditSection state={state} act={act} />
+        </div>
       </div>
     </div>
   );
@@ -598,7 +704,12 @@ function QuotaSection({ state, act }: Props) {
   );
 }
 
-function UsersSection({ state, act, onDisable }: Props & { onDisable: (id: string, name: string) => void }) {
+function UsersSection({
+  state,
+  act,
+  onDisable,
+  onOpenSessions,
+}: Props & { onDisable: (id: string, name: string) => void; onOpenSessions?: () => void }) {
   const q = state.userFilter.toLowerCase();
   const rows = state.users.filter((u) =>
     !q || u.id.toLowerCase().includes(q) || u.name.toLowerCase().includes(q) || (u.dept || '').toLowerCase().includes(q));
@@ -630,7 +741,16 @@ function UsersSection({ state, act, onDisable }: Props & { onDisable: (id: strin
                   <td><Badge tone={u.status === 'active' ? 'b-ok' : 'b-off'}>{u.status}</Badge></td>
                   <td>
                     <span className="row" style={{ gap: 6 }}>
-                      <button className="ghost small" onClick={() => act.focusUser(u.id)}>会话</button>
+                      <button
+                        className="ghost small"
+                        aria-label={`查看 ${u.name} 的会话`}
+                        onClick={() => {
+                          act.focusUser(u.id);
+                          onOpenSessions?.();
+                        }}
+                      >
+                        会话
+                      </button>
                       <button className="ghost small" onClick={() => void act.saveUser(u.id)}>保存</button>
                       {u.status === 'active' ? (
                         <button className="danger small" onClick={() => onDisable(u.id, u.name)}>禁用</button>

@@ -17,10 +17,9 @@ export default function ConversationsView({ state, act }: { state: AppState; act
 
   return (
     <div className="page-stack">
-      <header className="page-head">
-        <p className="eyebrow">对话</p>
+      <header className="page-head page-head--compact">
         <h1>我的对话</h1>
-        <p className="sub">继续上次的会话，或从市集开一条新的。</p>
+        <p className="sub">点一条继续，或去市集开新对话。</p>
       </header>
       <div className="store-filters">
         <input className="store-search" placeholder="搜对话标题…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -34,15 +33,17 @@ export default function ConversationsView({ state, act }: { state: AppState; act
             const name = state.agents.find((a) => a.id === s.agentPresetId)?.name ?? s.agentPresetId;
             const label = state.sessionTitles[s.id] ?? name;
             return (
-              <li key={s.id} className="queue-item">
-                <div className="queue-body">
-                  <span className="queue-label">{label}</span>
-                  <span className="queue-meta">{name} · {s.status === 'active' ? '进行中' : s.status}</span>
-                </div>
-                <span className="row" style={{ gap: 6 }}>
-                  <button className="use small" onClick={() => void act.openChat(s.id, s.agentPresetId)}>打开</button>
-                  <button className="danger small" aria-label={`删除 ${label}`} onClick={() => void act.deleteSession(s.id)}>删除</button>
-                </span>
+              <li key={s.id} className="queue-item convo-item">
+                <button
+                  type="button"
+                  className="convo-open"
+                  aria-label={`打开 ${label}（${name} · ${s.status === 'active' ? '进行中' : s.status}）`}
+                  onClick={() => void act.openChat(s.id, s.agentPresetId)}
+                >
+                  <span className="queue-label" aria-hidden="true">{label}</span>
+                  <span className="queue-meta" aria-hidden="true">{name} · {s.status === 'active' ? '进行中' : s.status}</span>
+                </button>
+                <button className="danger small" aria-label={`删除 ${label}`} onClick={() => void act.deleteSession(s.id)}>删除</button>
               </li>
             );
           })}

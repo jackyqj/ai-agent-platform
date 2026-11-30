@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# 3b：从 vendor 0.1.3-alpha.1 构建「小彼恩dsh」npm 包（字标占位，不注入 DeepSeek official 品牌槽）。
+# 3b：从 vendor dsh-source 构建「小彼恩dsh」npm 包（字标占位，不注入 DeepSeek official 品牌槽）。
+# 全族 package.json 须同一 version（当前 0.2.3-alpha.2）；平台自有包也要对齐。
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DSH="$ROOT/dsh-source"

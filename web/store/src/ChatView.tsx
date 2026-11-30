@@ -5,11 +5,12 @@ import { resolveSessionTitle } from './chat-utils';
 import CopyTextButton from './CopyTextButton';
 import MarkdownBody from './MarkdownBody';
 import type { Actions } from './useApp';
-import type { AppState, ChatItem, SessionRow, TaskInquiry } from './types';
+import type { AppState, ChatItem, TaskInquiry } from './types';
 
 export default function ChatView({ state, act }: { state: AppState; act: Actions }) {
   const chat = state.chat;
   const [draft, setDraft] = useState('');
+  const [railOpen, setRailOpen] = useState(false);
   const messages = chat?.messages ?? [];
   const parsedCitations = useMemo(
     () => mergeCitations(chat?.citations ?? [], messages.filter((m) => m.role === 'assistant').flatMap((m) => extractCitations(m.text))),
@@ -19,6 +20,7 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
     () => messages.filter((m) => m.role === 'assistant').flatMap((m) => extractArtifacts(m.text)),
     [messages],
   );
+  const contextCount = parsedCitations.length + artifacts.length;
   const pending = state.myApprovals.filter((a) => a.status === 'pending');
   const timeline = useMemo(
     () => buildChatTimeline({
@@ -70,7 +72,7 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
   }
 
   return (
-    <div className="chat-workbench">
+    <div className={'chat-workbench' + (railOpen ? ' chat-workbench--rail' : '')}>
       <div className="chat">
         <header className="page-head chat-head">
           <div className="chat-head-actions">
@@ -84,6 +86,16 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
                 删除对话
               </button>
             ) : null}
+            <button
+              type="button"
+              className="ghost small chat-rail-toggle"
+              aria-pressed={railOpen}
+              aria-controls={railOpen ? 'chat-context-rail' : undefined}
+              onClick={() => setRailOpen((open) => !open)}
+            >
+              {railOpen ? '收起上下文' : '上下文'}
+              {!railOpen && contextCount > 0 ? <span className="nav-badge">{contextCount}</span> : null}
+            </button>
           </div>
           <h1>{title}</h1>
           <p className="sub">{agent?.description || '来自市集选用 · 向 Agent 提问'}</p>
@@ -138,56 +150,54 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
         </form>
       </div>
 
-      <aside className="chat-rail" aria-label="对话侧栏">
-        <section className="mini">
-          <h5>当前 Agent</h5>
-          <p>{name}</p>
-        </section>
-        {parsedCitations.length > 0 ? (
+      {railOpen ? (
+        <aside id="chat-context-rail" className="chat-rail" aria-label="对话侧栏">
           <section className="mini">
-            <h5>引用</h5>
-            <ul className="rail-cite">
-              {parsedCitations.slice(0, 8).map((h) => (
-                <li key={h.source}>
-                  <strong>{h.heading || h.source}</strong>
-                  {h.snippet ? <span>{h.snippet.slice(0, 80)}</span> : null}
-                </li>
-              ))}
-            </ul>
+            <h5>当前 Agent</h5>
+            <p>{name}</p>
           </section>
-        ) : agent?.knowledge ? (
-          <section className="mini">
-            <h5>引用</h5>
-            <p>知识库出处会在回答后出现在这里。</p>
-          </section>
-        ) : null}
-        {artifacts.length > 0 ? (
-          <section className="mini">
-            <h5>工件</h5>
-            <ul className="rail-cite">
-              {artifacts.map((art) => (
-                <li key={art.title}>
-                  <strong>{art.title}</strong>
-                  <span className="row" style={{ gap: 6, marginTop: 4 }}>
-                    <button className="ghost small" onClick={() => void navigator.clipboard.writeText(art.body)}>复制</button>
-                    <button className="ghost small" onClick={() => downloadText(art.title, art.body)}>导出</button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-        {state.mySessions.length > 0 ? (
-          <section className="mini">
-            <h5>最近对话</h5>
-            <ul className="rail-sessions">
-              {state.mySessions.slice(0, 8).map((s) => (
-                <RailSession key={s.id} s={s} activeId={chat.sessionId ?? undefined} state={state} act={act} />
-              ))}
-            </ul>
-          </section>
-        ) : null}
-      </aside>
+          {parsedCitations.length > 0 ? (
+            <section className="mini">
+              <h5>引用</h5>
+              <ul className="rail-cite">
+                {parsedCitations.slice(0, 8).map((h) => (
+                  <li key={h.source}>
+                    <strong>{h.heading || h.source}</strong>
+                    {h.snippet ? <span>{h.snippet.slice(0, 80)}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : agent?.knowledge ? (
+            <section className="mini">
+              <h5>引用</h5>
+              <p>知识库出处会在回答后出现在这里。</p>
+            </section>
+          ) : null}
+          {artifacts.length > 0 ? (
+            <section className="mini">
+              <h5>工件</h5>
+              <ul className="rail-cite">
+                {artifacts.map((art) => (
+                  <li key={art.title}>
+                    <strong>{art.title}</strong>
+                    <span className="row" style={{ gap: 6, marginTop: 4 }}>
+                      <button className="ghost small" onClick={() => void navigator.clipboard.writeText(art.body)}>复制</button>
+                      <button className="ghost small" onClick={() => downloadText(art.title, art.body)}>导出</button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {parsedCitations.length === 0 && artifacts.length === 0 && !agent?.knowledge ? (
+            <section className="mini">
+              <h5>上下文</h5>
+              <p>引用与工件出现后会列在这里。</p>
+            </section>
+          ) : null}
+        </aside>
+      ) : null}
     </div>
   );
 }
@@ -357,30 +367,4 @@ function downloadText(title: string, body: string) {
   a.download = title.replace(/\s+/g, '-') + '.txt';
   a.click();
   URL.revokeObjectURL(url);
-}
-
-function RailSession({
-  s,
-  activeId,
-  state,
-  act,
-}: {
-  s: SessionRow;
-  activeId?: string;
-  state: AppState;
-  act: Actions;
-}) {
-  const label = state.sessionTitles[s.id] ?? state.agents.find((a) => a.id === s.agentPresetId)?.name ?? s.agentPresetId;
-  const active = s.id === activeId;
-  return (
-    <li>
-      <button
-        type="button"
-        className={'rail-session' + (active ? ' active' : '')}
-        onClick={() => { if (!active) void act.openChat(s.id, s.agentPresetId); }}
-      >
-        {label}
-      </button>
-    </li>
-  );
 }

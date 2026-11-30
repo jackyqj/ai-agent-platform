@@ -105,4 +105,18 @@ describe('ChatView', () => {
     await user.type(box, '{Enter}');
     expect(act.sendMessage).toHaveBeenCalledWith('assistant', '第一行\n第二行');
   });
+
+  it('keeps the context rail collapsed until toggled', async () => {
+    const user = userEvent.setup();
+    render(<ChatView act={act} state={stateWithChat({
+      sessionId: 's1',
+      agentId: 'assistant',
+      error: null,
+      messages: [],
+    })} />);
+    expect(screen.queryByLabelText('对话侧栏')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '上下文' }));
+    expect(screen.getByLabelText('对话侧栏')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '收起上下文' })).toBeInTheDocument();
+  });
 });

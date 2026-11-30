@@ -31,6 +31,19 @@ function skillStatusTone(status: SkillItem['status']): Tone {
   }
 }
 
+function skillStatusLabel(status: SkillItem['status']): string {
+  switch (status) {
+    case 'published': return '已发布';
+    case 'pending': return '待审核';
+    case 'archived': return '已下架';
+    case 'draft': return '草稿';
+    default: {
+      const _s: never = status;
+      return String(_s);
+    }
+  }
+}
+
 function requestStatusTone(status: string): Tone {
   switch (status) {
     case 'adopted': return 'b-ok';
@@ -67,35 +80,46 @@ export default function SkillStoreView({ state, act }: { state: AppState; act: A
 
   return (
     <div className="store">
-      <header className="store-hero">
-        <p className="eyebrow">内部工具 · Skill 市场</p>
+      <header className="store-hero store-hero--compact">
         <h1>技能</h1>
-        <p className="lead">创建、审核、评分公司技能。已发布的 skill 会出现在列表中，也可由 dsh 插件拉取到本地。</p>
       </header>
-      <div className="toolbar">
-        <button onClick={() => act.update({ skillCreating: true, skillDetail: null })}>新建 skill</button>
-        <label className="muted">标签过滤
-          <input
-            aria-label="标签过滤"
-            value={tagFilter}
-            onChange={(e) => setTagFilter(e.target.value)}
-            placeholder="按 tag 过滤"
-          />
-        </label>
+      <div className="store-toolbar" role="search">
+        <button type="button" onClick={() => act.update({ skillCreating: true, skillDetail: null })}>新建 skill</button>
+        <input
+          className="store-search"
+          aria-label="按标签过滤"
+          value={tagFilter}
+          onChange={(e) => setTagFilter(e.target.value)}
+          placeholder="按标签过滤…"
+        />
       </div>
       {canReview ? <ReviewHint skills={state.skills} act={act} /> : null}
       <section className="section">
+        <div className="section-title">
+          <h2>可用技能</h2>
+          {shown.length ? <span className="section-meta">{shown.length} 个</span> : null}
+        </div>
         {shown.length === 0 ? (
-          <Empty>还没有可见的 skill。点「新建 skill」提交第一篇。</Empty>
+          <Empty>
+            {needle
+              ? '没有符合标签的 skill。换个关键词，或清空过滤。'
+              : '还没有可见的 skill。点「新建 skill」提交第一篇。'}
+          </Empty>
         ) : (
           <div className="agents">
-            {shown.map((s) => (
-              <button key={s.id} className="agent-card" onClick={() => void act.openSkill(s.id)}>
-                <div className="agent-card-head">
+            {shown.map((s, i) => (
+              <button
+                key={s.id}
+                type="button"
+                className="skill-card motion-item"
+                style={{ animationDelay: `${Math.min(i, 8) * 0.06}s` }}
+                onClick={() => void act.openSkill(s.id)}
+              >
+                <header className="skill-card-head">
                   <strong>{s.title}</strong>
-                  <Badge tone={skillStatusTone(s.status)}>{s.status}</Badge>
-                </div>
-                <p className="muted">{s.description || s.slug}</p>
+                  <Badge tone={skillStatusTone(s.status)}>{skillStatusLabel(s.status)}</Badge>
+                </header>
+                <p className="skill-card-desc">{s.description || s.slug}</p>
                 <div className="skill-meta">
                   <span>★ {s.stars.toFixed(1)}</span>
                   <span>{s.likeCount} 赞 · {s.dislikeCount} 踩</span>
@@ -114,13 +138,17 @@ function ReviewHint({ skills, act }: { skills: SkillItem[]; act: Actions }) {
   const pending = skills.filter((s) => s.status === 'pending');
   if (!pending.length) return null;
   return (
-    <section className="section">
-      <h2>待审核 {pending.length}</h2>
-      <ul className="plain">
+    <section className="section section--recommend">
+      <div className="section-title">
+        <h2>待审核</h2>
+        <span className="section-meta">{pending.length} 个</span>
+      </div>
+      <ul className="recommend-strip">
         {pending.map((s) => (
           <li key={s.id}>
-            <button className="linkish" onClick={() => void act.openSkill(s.id)}>{s.title}</button>
-            <span className="muted"> · {s.slug}</span>
+            <button type="button" className="recommend-chip" onClick={() => void act.openSkill(s.id)}>
+              {s.title}
+            </button>
           </li>
         ))}
       </ul>
@@ -134,8 +162,7 @@ function SkillEditor({ state, act, creating, canManage }: { state: AppState; act
   const visLocked = !creating && !canManage;
   return (
     <div className="store">
-      <header className="store-hero">
-        <p className="eyebrow">Skill</p>
+      <header className="store-hero store-hero--compact">
         <h1>{creating ? '新建 skill' : '编辑 ' + (state.skillDetail?.title ?? '')}</h1>
       </header>
       <div className="skill-editor">
@@ -192,12 +219,12 @@ function SkillDetail({
 
   return (
     <div className="store">
-      <header className="store-hero">
+      <header className="store-hero store-hero--compact">
         <p className="eyebrow">{s.slug}</p>
         <h1>{s.title}</h1>
-        <p className="lead">{s.description}</p>
+        {s.description ? <p className="lead">{s.description}</p> : null}
         <div className="skill-meta">
-          <Badge tone={skillStatusTone(s.status)}>{s.status}</Badge>
+          <Badge tone={skillStatusTone(s.status)}>{skillStatusLabel(s.status)}</Badge>
           <span>★ {s.stars.toFixed(1)}</span>
           <span>{s.likeCount} 赞 · {s.dislikeCount} 踩</span>
         </div>

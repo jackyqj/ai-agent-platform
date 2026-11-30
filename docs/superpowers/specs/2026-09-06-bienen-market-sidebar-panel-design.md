@@ -9,7 +9,7 @@ Package: `@bienen/dsh-plugin-marketplace`
 
 3a 只做了终端 `dsh-biene` 和聊天框 `/biene sync`。同事在 dsh web 里看不到公司 skill/agent 相对本机的状态；未知 `/biene` 时几乎没反馈。原 spec 要的侧栏区块还没做。
 
-dsh 不允许往会话列表中间插一块：整列 `sidebar` 被官方占用。可加的入口是底栏 `sidebar.footer.action`（Cordis 面板同一槽），或设置页。本轮用底栏按钮 + 弹出层。
+dsh 不允许往会话列表中间插一块：整列 `sidebar` 被官方占用。可加的入口是底栏 `sidebar.footer.action`、`sidebar.panellist`（与 Plugins 同槽），或设置页。本轮用底栏/侧栏入口打开 **主栏 `main` 全页能力市场**（对标 Plugins Discover：搜索 + 卡片摘要）。
 
 ## 2. 目标
 
@@ -90,8 +90,8 @@ Skill 路径：`$DSH_HOME/skills/<slug>/SKILL.md`。Agent 路径：`$DSH_HOME/.a
 
 已登录且控制面成功时 `error` 省略。`skills[]` / `agents[]` 每项：
 
-- skill：`id`, `slug`, `title`, `localVersion` (`string \| null`), `remoteVersion` (`string`), `state`
-- agent：`id`, `title` (`string \| null`), `localVersion` (`string \| null`), `remoteVersion` (`string`), `state`
+- skill：`id`, `slug`, `title`, `summary`（控制面 `description`）, `tags`, `kind: "skill"`, `localVersion` (`string \| null`), `remoteVersion` (`string`), `state`
+- agent：`id`, `title` (`string \| null`), `summary`, `tags`（空数组）, `kind: "agent"`, `localVersion` (`string \| null`), `remoteVersion` (`string`), `state`
 
 控制面 `fetch` 必须带 10s `AbortSignal` 超时。失败时：
 
@@ -122,13 +122,17 @@ JSON body：`{ "skill": "<slug 或 id>", "agent": "<id>" }`，两个字段都可
 
 ## 7. 面板 UI
 
-槽：`sidebar.footer.action`，`id: bienen-market`，`order: 10`（Cordis 默认 0，数字小的在前，避免抢焦点）。宽栏显示「小彼恩」；窄栏图标 + 角标。角标数字 = `missing` + `update` 的 skill 与 agent 条数之和；为 0 时不显示角标。
+入口：
 
-弹出层对标 Cordis：锚在底栏按钮，点外部关闭。内容：
+- `sidebar.footer.action`，`id: bienen-market`，`order: 10`：宽栏「小彼恩」；窄栏图标 + 角标。角标 = `missing` + `update` 条数；为 0 不显示。点击 `layout.selectPanel('bienen-market')`。
+- `sidebar.panellist`，同 id / key `bienen-market`，`order: 12`：侧栏面板列表正式入口（与 Plugins / Schedules 同机制）。
+- `main` keyed 槽，`key: bienen-market`：主栏全页。
+
+主栏页内容（应用市场样式）：
 
 1. 未登录：说明 + 可复制命令 `dsh-biene login --server <serverUrl 或占位> --token <JWT>`。无刷新/应用。
-2. 已登录：顶栏可有 error 条。两段列表「Skill」「Agent」，空段显示「没有可见的已发布项」。行：标题、本机版本 → 服务器版本（本机无则 `—`）、状态、按钮（见 §5）。
-3. 底栏：刷新（GET status）、全部应用（POST 空 body）。全部应用进行中禁用重复提交。
+2. 已登录：奶油顶区 + 彼标；搜索框（匹配 title / summary / tags / id）；分类 tab「全部 / Skill / Agent / 待处理」；响应式卡片网格。卡片：类型角标、标题、最多三行摘要、版本线、状态 chip、应用/更新。顶栏：刷新、全部应用。
+3. 冲突项不写；文案指向终端 `sync --force`。
 
 `/biene sync` 与 CLI 行为不变；面板与它们共用 `runSync` / `planSkillApply`。
 

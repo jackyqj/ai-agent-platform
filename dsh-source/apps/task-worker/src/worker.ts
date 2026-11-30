@@ -15,7 +15,7 @@ import {
 } from './workspace.js'
 import { assertHostFlockAddon } from './flock-addon.js'
 import { firstNonEmpty, officialModelOf, pickRuntimeRoute } from './runtime-route.js'
-import { promptOnSession } from './session-open.js'
+import { promptOnSessionUntilQuiet } from './session-open.js'
 import { inquiryFromRequest, waitForInquiryAnswer, type TaskProgress } from './inquiry.js'
 import { loadPlatformEnv } from './platform-env.js'
 import { ensureSdkProfilePlugins, workerDshHome } from './profile-plugins.js'
@@ -250,8 +250,10 @@ async function runWithCancel(
       + ` workspace=${workspace}`
       + ` (storeSessionId=${storeSessionId?.trim() || 'none'})`,
     )
+    // run() returns at the first parent idle; session/wait then collects subagent
+    // settlement + the parent's summary turn before we mark the CP task done.
     const result = await Promise.race([
-      promptOnSession(
+      promptOnSessionUntilQuiet(
         sessionHarness,
         sessionId,
         taskText,

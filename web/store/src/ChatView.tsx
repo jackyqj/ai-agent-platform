@@ -1,16 +1,30 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { ChatActivityDock, RunSummaryCard } from './ChatActivity';
 import { extractArtifacts, extractCitations, mergeCitations } from './chat-extract';
-import { buildChatTimeline, liveStripText } from './chat-timeline';
+import { buildChatTimeline, liveStripText, suggestionChips } from './chat-timeline';
 import { resolveSessionTitle } from './chat-utils';
 import CopyTextButton from './CopyTextButton';
 import MarkdownBody from './MarkdownBody';
+import MarkdownViewer from './MarkdownViewer';
 import type { Actions } from './useApp';
 import type { AppState, ChatItem, TaskInquiry } from './types';
+import { workspaceRelativePath } from './workspace-path';
+
+type WorkspaceFileView = {
+  path: string;
+  name: string;
+  content: string;
+  bytes: number;
+  truncated: boolean;
+};
 
 export default function ChatView({ state, act }: { state: AppState; act: Actions }) {
   const chat = state.chat;
   const [draft, setDraft] = useState('');
   const [railOpen, setRailOpen] = useState(false);
+  const [fileView, setFileView] = useState<WorkspaceFileView | null>(null);
+  const [fileLoading, setFileLoading] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
   const messages = chat?.messages ?? [];
   const parsedCitations = useMemo(
     () => mergeCitations(chat?.citations ?? [], messages.filter((m) => m.role === 'assistant').flatMap((m) => extractCitations(m.text))),
@@ -20,7 +34,7 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
     () => messages.filter((m) => m.role === 'assistant').flatMap((m) => extractArtifacts(m.text)),
     [messages],
   );
-  const contextCount = parsedCitations.length + artifacts.length;
+  const contextCount = parsedCitations.length + artifacts.length + (fileView ? 1 : 0);
   const pending = state.myApprovals.filter((a) => a.status === 'pending');
   const timeline = useMemo(
     () => buildChatTimeline({
@@ -29,9 +43,10 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
       awaitingApproval: chat?.awaitingApproval,
       pendingApprovals: pending,
       runPhase: chat?.runPhase,
+      runDraft: chat?.runDraft,
       inquiry: chat?.inquiry,
     }),
-    [messages, chat?.sending, chat?.awaitingApproval, pending, chat?.runPhase, chat?.inquiry],
+    [messages, chat?.sending, chat?.awaitingApproval, pending, chat?.runPhase, chat?.runDraft, chat?.inquiry],
   );
   const live = liveStripText({
     error: chat?.error,
@@ -39,28 +54,81 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
     awaitingApproval: chat?.awaitingApproval,
     pendingCount: pending.length,
     runPhase: chat?.runPhase,
+    runLabel: chat?.runLabel,
     inquiry: !!chat?.inquiry,
+    queueCount: chat?.messageQueue?.length ?? 0,
   });
+  const showActivityDock = !!(
+    chat?.sending
+    && !chat.error
+    && !chat.inquiry
+    && !chat.awaitingApproval
+    && chat.runPhase !== 'queued'
+    && pending.length === 0
+  );
   const streamRef = useRef<HTMLDivElement>(null);
+  const [stickBottom, setStickBottom] = useState(true);
+  const [showJump, setShowJump] = useState(false);
+  useEffect(() => {
+    const el = streamRef.current;
+    if (!el || !stickBottom) return;
+    el.scrollTop = el.scrollHeight;
+  }, [timeline, chat?.runDraft, stickBottom, chat?.inquiry?.requestId]);
   useEffect(() => {
     const el = streamRef.current;
     if (!el) return;
-    const slack = el.scrollHeight - el.scrollTop - el.clientHeight;
-    if (slack < 96) el.scrollTop = el.scrollHeight;
-  }, [timeline.length, live, chat?.inquiry?.requestId]);
+    function onScroll() {
+      const node = streamRef.current;
+      if (!node) return;
+      const slack = node.scrollHeight - node.scrollTop - node.clientHeight;
+      const near = slack < 96;
+      setStickBottom(near);
+      setShowJump(!near);
+    }
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, []);
 
   if (!chat) return null;
+  const activeChat = chat;
 
-  const agentId = chat.agentId;
+  const agentId = activeChat.agentId;
   const agent = state.agents.find((a) => a.id === agentId);
   const name = agent?.name ?? agentId;
-  const sending = chat.sending ?? false;
-  const title = resolveSessionTitle(name, chat.sessionId, state.sessionTitles, messages);
+  const sending = activeChat.sending ?? false;
+  const title = resolveSessionTitle(name, activeChat.sessionId, state.sessionTitles, messages);
+
+  async function openWorkspaceHref(href: string) {
+    const sessionId = activeChat.sessionId;
+    if (!sessionId) {
+      act.notify('当前对话还没有会话，无法打开工作区文件', true);
+      return;
+    }
+    const path = workspaceRelativePath(href, sessionId);
+    if (!path) {
+      act.notify('无法识别该文件路径', true);
+      return;
+    }
+    setRailOpen(true);
+    setFileLoading(true);
+    setFileError(null);
+    try {
+      const file = await act.fetchWorkspaceFile(sessionId, path);
+      setFileView(file);
+    } catch (e) {
+      setFileView(null);
+      setFileError((e as Error).message || '打开失败');
+      act.notify('打开文件失败：' + ((e as Error).message || '未知错误'), true);
+    } finally {
+      setFileLoading(false);
+    }
+  }
 
   async function send() {
     const text = draft.trim();
-    if (!text || sending) return;
+    if (!text) return;
     setDraft('');
+    setStickBottom(true);
     await act.sendMessage(agentId, text);
   }
 
@@ -71,19 +139,30 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
     }
   }
 
+  const chips = useMemo(
+    () => suggestionChips(name, agent?.description),
+    [name, agent?.description],
+  );
+
   return (
     <div className={'chat-workbench' + (railOpen ? ' chat-workbench--rail' : '')}>
       <div className="chat">
-        <header className="page-head chat-head">
+        <header className="chat-head chat-head--compact">
+          <div className="chat-head-main">
+            <button className="ghost small" onClick={() => act.closeChat()} aria-label="回市集">←</button>
+            <div className="chat-head-title">
+              <h1>{title}</h1>
+              <p className="sub">{agent?.description || '市集 Agent'}</p>
+            </div>
+          </div>
           <div className="chat-head-actions">
-            <button className="ghost small" onClick={() => act.closeChat()}>回市集</button>
             {chat.sessionId ? (
               <button
-                className="danger small"
+                className="ghost small"
                 aria-label="删除对话"
                 onClick={() => void act.deleteSession(chat.sessionId!)}
               >
-                删除对话
+                删除
               </button>
             ) : null}
             <button
@@ -93,12 +172,10 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
               aria-controls={railOpen ? 'chat-context-rail' : undefined}
               onClick={() => setRailOpen((open) => !open)}
             >
-              {railOpen ? '收起上下文' : '上下文'}
+              {railOpen ? '收起' : '上下文'}
               {!railOpen && contextCount > 0 ? <span className="nav-badge">{contextCount}</span> : null}
             </button>
           </div>
-          <h1>{title}</h1>
-          <p className="sub">{agent?.description || '来自市集选用 · 向 Agent 提问'}</p>
         </header>
 
         {chat.error ? (
@@ -112,7 +189,22 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
 
         <div className="transcript" ref={streamRef} aria-label="对话时间线">
           {!chat.historyLoading && timeline.length === 0 ? (
-            <div className="empty">直接输入问题。需要审批的助手会先挂起任务。</div>
+            <div className="empty chat-empty">
+              <p>直接输入问题。需要审批的助手会先挂起任务。</p>
+              <div className="chat-chips" role="list">
+                {chips.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    className="chat-chip"
+                    role="listitem"
+                    onClick={() => { setDraft(chip); }}
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            </div>
           ) : (
             timeline.map((item, i) => (
               <TimelineRow
@@ -122,12 +214,38 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
                 inquiry={chat.inquiry}
                 onCancelApproval={(id) => void act.cancelApproval(id)}
                 onAnswerInquiry={(body) => void act.answerInquiry(body)}
+                onWorkspaceLink={(href) => void openWorkspaceHref(href)}
+                onEditUser={(text) => setDraft(text)}
+                onRetryUser={(text) => { setDraft(''); void act.sendMessage(agentId, text); }}
               />
             ))
           )}
         </div>
 
-        <div className="chat-live" role="status">{live}</div>
+        {showJump ? (
+          <button
+            type="button"
+            className="chat-jump"
+            onClick={() => {
+              const el = streamRef.current;
+              if (el) el.scrollTop = el.scrollHeight;
+              setStickBottom(true);
+              setShowJump(false);
+            }}
+          >
+            回到底部
+          </button>
+        ) : null}
+
+        {showActivityDock ? (
+          <ChatActivityDock
+            label={chat.runLabel}
+            steps={chat.runSteps ?? []}
+            agents={chat.runAgents}
+          />
+        ) : (
+          <div className="chat-live" role="status">{live}</div>
+        )}
 
         <form
           className="composer"
@@ -136,22 +254,49 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
         >
           <textarea
             value={draft}
-            placeholder={chat.inquiry ? '先在上面的问询卡里选择方向…' : '跟森米说点什么…'}
-            disabled={!!chat.error || !!chat.inquiry}
+            placeholder={
+              chat.inquiry
+                ? '可写补充说明，或排队下一句（回车发送）…'
+                : sending
+                  ? '运行中也可输入，将排队发送…'
+                  : '跟森米说点什么…'
+            }
+            disabled={!!chat.error}
             rows={3}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onComposerKey}
           />
           {sending ? (
-            <button type="button" className="danger" onClick={() => void act.cancelRun()}>停止</button>
+            <div className="composer-actions">
+              {(chat.messageQueue?.length ?? 0) > 0 ? (
+                <span className="composer-queue">已排队 {chat.messageQueue!.length}</span>
+              ) : null}
+              <button type="button" className="danger" onClick={() => void act.cancelRun()}>停止</button>
+              <button type="submit" className="ghost" disabled={!!chat.error || !draft.trim()}>排队</button>
+            </div>
           ) : (
-            <button type="submit" disabled={!!chat.error}>发送</button>
+            <button type="submit" disabled={!!chat.error || !draft.trim()}>发送</button>
           )}
         </form>
       </div>
 
       {railOpen ? (
-        <aside id="chat-context-rail" className="chat-rail" aria-label="对话侧栏">
+        <aside
+          id="chat-context-rail"
+          className={'chat-rail' + (fileView || fileLoading || fileError ? ' chat-rail--file' : '')}
+          aria-label="对话侧栏"
+        >
+          {fileLoading || fileView || fileError ? (
+            <MarkdownViewer
+              file={fileView}
+              loading={fileLoading}
+              error={fileError}
+              onClose={() => { setFileView(null); setFileError(null); }}
+              onWorkspaceLink={(href) => void openWorkspaceHref(href)}
+              onCopy={(text) => void navigator.clipboard.writeText(text)}
+              onDownload={downloadText}
+            />
+          ) : null}
           <section className="mini">
             <h5>当前 Agent</h5>
             <p>{name}</p>
@@ -190,10 +335,10 @@ export default function ChatView({ state, act }: { state: AppState; act: Actions
               </ul>
             </section>
           ) : null}
-          {parsedCitations.length === 0 && artifacts.length === 0 && !agent?.knowledge ? (
+          {!fileView && !fileLoading && !fileError && parsedCitations.length === 0 && artifacts.length === 0 && !agent?.knowledge ? (
             <section className="mini">
               <h5>上下文</h5>
-              <p>引用与工件出现后会列在这里。</p>
+              <p>引用、工件与生成文件出现后会列在这里。Markdown 可预览、目录跳转并最大化阅读。</p>
             </section>
           ) : null}
         </aside>
@@ -208,12 +353,18 @@ function TimelineRow({
   inquiry,
   onCancelApproval,
   onAnswerInquiry,
+  onWorkspaceLink,
+  onEditUser,
+  onRetryUser,
 }: {
   item: ChatItem;
   agentName: string;
   inquiry?: TaskInquiry;
   onCancelApproval: (id: string) => void;
   onAnswerInquiry: (body: { cancelled?: boolean; answers?: { id: string; selected: string[]; custom?: string }[] }) => void;
+  onWorkspaceLink: (href: string) => void;
+  onEditUser: (text: string) => void;
+  onRetryUser: (text: string) => void;
 }) {
   switch (item.kind) {
     case 'user':
@@ -221,6 +372,10 @@ function TimelineRow({
         <div className="bubble user">
           <div className="bubble-toolbar">
             <div className="bubble-role">我</div>
+            <div className="bubble-actions">
+              <button type="button" className="ghost small" onClick={() => onEditUser(item.text)}>编辑</button>
+              <button type="button" className="ghost small" onClick={() => onRetryUser(item.text)}>重试</button>
+            </div>
           </div>
           <div className="bubble-text">{item.text}</div>
         </div>
@@ -232,7 +387,18 @@ function TimelineRow({
             <div className="bubble-role">{agentName}</div>
             <CopyTextButton text={item.text} label="复制原文" />
           </div>
-          <MarkdownBody text={item.text} />
+          <MarkdownBody text={item.text} onWorkspaceLink={onWorkspaceLink} />
+          {item.runSummary ? <RunSummaryCard summary={item.runSummary} /> : null}
+        </div>
+      );
+    case 'draft':
+      return (
+        <div className="bubble assistant bubble--draft" aria-label="正在生成">
+          <div className="bubble-toolbar">
+            <div className="bubble-role">{agentName}</div>
+            <span className="bubble-streaming">生成中</span>
+          </div>
+          <MarkdownBody text={item.text} onWorkspaceLink={onWorkspaceLink} />
         </div>
       );
     case 'status':
@@ -364,7 +530,7 @@ function downloadText(title: string, body: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = title.replace(/\s+/g, '-') + '.txt';
+  a.download = title.replace(/\s+/g, '-');
   a.click();
   URL.revokeObjectURL(url);
 }

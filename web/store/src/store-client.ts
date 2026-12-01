@@ -6,6 +6,7 @@
 // query-string cleanup, and error-message extraction. Views never touch a path,
 // payload shape, or field name.
 
+import { readTaskEventStream } from './task-events';
 import type { Agent, AgentScene, AgentSpec, Approval, AuditEvent, CapabilityCatalog, CatalogToolView, ChangeRequestView, ConnectorView, GraphProduct, GraphRevision, GraphRunView, GraphSpec, ImAgentBinding, ImStatus, InboxNote, Instance, KbDocument, KbSearchHit, KbStatus, KbVisibility, Me, ModelsBody, PreviewResult, QuotaAlert, QuotaPolicy, QuotaUsage, Revision, RoleDef, ScheduledRunLog, ScheduledTask, SessionRow, SkillItem, SkillVersionView, SpecView, StatsBody, TaskSubmitResult, TaskView, User } from './types';
 
 interface RequestOptions {
@@ -45,10 +46,15 @@ export interface Client {
   listSessions(): Promise<{ sessions: SessionRow[] }>;
   createSession(agentPresetId: string): Promise<{ sessionId: string; routingSecret: string }>;
   getSession(id: string): Promise<{ id: string; status: string; agentPresetId: string }>;
+  getWorkspaceFile(sessionId: string, path: string): Promise<{
+    file: { path: string; name: string; content: string; bytes: number; truncated: boolean };
+  }>;
   closeSession(id: string): Promise<{ ok: boolean }>;
   listTasks(): Promise<{ tasks: TaskView[] }>;
   submitTask(agentPresetId: string, task: string, sessionId?: string): Promise<TaskSubmitResult>;
   getTask(id: string): Promise<{ task: TaskView }>;
+  /** SSE stream of task snapshots until terminal status. */
+  openTaskEvents(id: string, signal: AbortSignal): AsyncIterable<TaskView>;
   answerTaskInquiry(id: string, body: { cancelled?: boolean; answers?: { id: string; selected: string[]; custom?: string }[] }): Promise<{ task: TaskView }>;
   proposeAgent(body: { id: string; name: string; description: string; basedOn: string }): Promise<{ agent: Agent; notice: string }>;
 
@@ -219,6 +225,11 @@ export function createClient({ baseUrl, storage }: { baseUrl: string; storage?: 
     listSessions: () => request<{ sessions: SessionRow[] }>('/sessions'),
     createSession: (agentPresetId) => request<{ sessionId: string; routingSecret: string }>('/sessions', { method: 'POST', body: { agentPresetId } }),
     getSession: (id) => request<{ id: string; status: string; agentPresetId: string }>(`/sessions/${id}`),
+    getWorkspaceFile: (sessionId, path) =>
+      request<{ file: { path: string; name: string; content: string; bytes: number; truncated: boolean } }>(
+        `/sessions/${sessionId}/workspace/file`,
+        { query: { path } },
+      ),
     closeSession: (id) => request<{ ok: boolean }>(`/sessions/${id}/close`, { method: 'POST', body: {} }),
     listTasks: () => request<{ tasks: TaskView[] }>('/tasks'),
     submitTask: (agentPresetId, task, sessionId) =>
@@ -227,6 +238,7 @@ export function createClient({ baseUrl, storage }: { baseUrl: string; storage?: 
         body: { agentPresetId, task, ...(sessionId ? { sessionId } : {}) },
       }),
     getTask: (id) => request<{ task: TaskView }>(`/tasks/${id}`),
+    openTaskEvents: (id, signal) => openTaskEventStream(baseUrl, () => token, id, signal),
     answerTaskInquiry: (id, body) =>
       request<{ task: TaskView }>(`/tasks/${id}/inquiry`, { method: 'POST', body }),
     proposeAgent: (body) => request<{ agent: Agent; notice: string }>('/agents/propose', { method: 'POST', body }),
@@ -324,6 +336,22 @@ export function createClient({ baseUrl, storage }: { baseUrl: string; storage?: 
       latestGraphRun: (id) => request(`/admin/graphs/${id}/latest-run`),
     },
   };
+}
+
+async function* openTaskEventStream(
+  baseUrl: string,
+  tokenOf: () => string,
+  id: string,
+  signal: AbortSignal,
+): AsyncGenerator<TaskView> {
+  const headers: Record<string, string> = { Accept: 'text/event-stream' };
+  const token = tokenOf();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${baseUrl}/tasks/${id}/events`, { headers, signal });
+  if (!res.ok || !res.body) {
+    throw new Error(`task events ${res.status}`);
+  }
+  yield* readTaskEventStream(res.body, signal);
 }
 
 function defaultStorage(): TokenStore {

@@ -28,7 +28,12 @@ export interface SessionRuntime<T> {
 }
 
 /** Harness that can wait for managed descendants after the first parent idle. */
-export interface SessionTreeRuntime extends SessionRuntime<RunResult> {
+export interface SessionTreeRuntime {
+  resumeSession(sessionId: string): Promise<unknown>
+  run(
+    input: string,
+    options: { sessionId: string; onNotification?: (notification: HarnessNotification) => void },
+  ): Promise<RunResult>
   client: {
     subscribeSessionTree(sessionId: string): NotificationSubscription
     request(method: string, params?: object): Promise<unknown>
@@ -69,6 +74,7 @@ export async function promptOnSessionUntilQuiet(
   sessionId: string,
   input: string,
   bindWorkspace?: (sessionId: string) => Promise<void>,
+  onNotification?: (notification: HarnessNotification) => void,
 ): Promise<RunResult> {
   let resumed = false
   try {
@@ -82,19 +88,34 @@ export async function promptOnSessionUntilQuiet(
   // Keep a tree subscription across run + wait so settlement notifications are not dropped
   // between HarnessSession.run's first-idle return and session/wait.
   const subscription = harness.client.subscribeSessionTree(sessionId)
+  const pump = onNotification
+    ? setInterval(() => {
+      let notification: HarnessNotification | undefined
+      while ((notification = subscription.tryNext()) !== undefined) {
+        onNotification(notification)
+      }
+    }, 250)
+    : undefined
   try {
     let result: RunResult
     try {
-      result = await harness.run(input, { sessionId })
+      result = await harness.run(input, {
+        sessionId,
+        ...(onNotification ? { onNotification } : {}),
+      })
     } catch (err) {
       if (resumed || !isSessionAlreadyExists(err, sessionId)) throw err
       await harness.resumeSession(sessionId)
       await bindWorkspace?.(sessionId)
-      result = await harness.run(input, { sessionId })
+      result = await harness.run(input, {
+        sessionId,
+        ...(onNotification ? { onNotification } : {}),
+      })
     }
     await harness.client.request('session/wait', { sessionId })
     return settleWithTreeEvents(result, drainRootEvents(subscription, sessionId))
   } finally {
+    if (pump) clearInterval(pump)
     subscription.close()
   }
 }

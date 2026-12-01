@@ -25,7 +25,21 @@ export type TaskInquiryAnswer =
 export type TaskProgress =
   | { kind: 'inquiry'; inquiry: TaskInquiry }
   | { kind: 'inquiry-answered'; inquiry: TaskInquiry; answer: TaskInquiryAnswer }
-  | { kind: 'working'; label?: string }
+  | {
+      kind: 'working'
+      label?: string
+      steps?: {
+        id: string
+        label: string
+        done?: boolean
+        kind?: 'tool' | 'subagent' | 'turn' | 'text' | 'other'
+        toolName?: string
+        detail?: string
+        parentId?: string
+      }[]
+      agents?: { id: string; name: string; status: 'running' | 'done' | 'error' }[]
+      draft?: string
+    }
 
 export function inquiryFromRequest(request: {
   requestId: string

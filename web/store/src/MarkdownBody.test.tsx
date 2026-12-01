@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import MarkdownBody from './MarkdownBody';
 
 vi.mock('mermaid', () => ({
@@ -35,5 +36,25 @@ describe('MarkdownBody', () => {
     expect(await screen.findByTestId('mermaid-svg')).toBeInTheDocument();
     expect(screen.getByText('图示')).toBeInTheDocument();
     expect(container.querySelector('pre code')).toBeNull();
+  });
+
+  it('opens workspace file paths via callback instead of navigating', async () => {
+    const user = userEvent.setup();
+    const onWorkspaceLink = vi.fn();
+    const href =
+      '/Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/task-worker/.sessions-worker/workspaces/2839a0f1-28ca-4857-93f7-3a061132f240/cwd/ai-agent-platform-design.md';
+    render(<MarkdownBody text={`见 [设计稿](${href})`} onWorkspaceLink={onWorkspaceLink} />);
+    const link = screen.getByRole('button', { name: '设计稿' });
+    expect(link).toHaveClass('md-file-link');
+    await user.click(link);
+    expect(onWorkspaceLink).toHaveBeenCalledWith(href);
+  });
+
+  it('renders math and highlighted code fences', () => {
+    const { container } = render(
+      <MarkdownBody text={'Inline $a^2$ and\n\n```js\nconst n = 1\n```\n'} />,
+    );
+    expect(container.querySelector('.katex')).toBeTruthy();
+    expect(container.querySelector('code.hljs, .hljs')).toBeTruthy();
   });
 });

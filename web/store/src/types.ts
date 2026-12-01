@@ -361,6 +361,20 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   text: string;
   pending?: boolean;
+  streaming?: boolean;
+  runSummary?: {
+    label: string;
+    steps: {
+      id: string;
+      label: string;
+      done?: boolean;
+      kind?: 'tool' | 'subagent' | 'turn' | 'text' | 'other';
+      toolName?: string;
+      detail?: string;
+      parentId?: string;
+    }[];
+    agents?: { id: string; name: string; status: 'running' | 'done' | 'error' }[];
+  };
 }
 
 export interface TaskInquiry {
@@ -376,8 +390,8 @@ export interface TaskInquiry {
 }
 
 export type ChatItem =
-  | { kind: 'user'; text: string }
-  | { kind: 'assistant'; text: string }
+  | { kind: 'user'; text: string; messageIndex: number }
+  | { kind: 'assistant'; text: string; streaming?: boolean; runSummary?: ChatMessage['runSummary']; messageIndex: number }
   | { kind: 'status'; phase: 'queued' | 'running' | 'done' | 'error'; label: string; detail?: string }
   | {
       kind: 'inquiry';
@@ -391,7 +405,8 @@ export type ChatItem =
       detail?: string;
     }
   | { kind: 'approval'; approvalId: string; action: string; level: string; status: 'pending' | 'granted' | 'cancelled' }
-  | { kind: 'notice'; tone: 'warn' | 'ok'; text: string };
+  | { kind: 'notice'; tone: 'warn' | 'ok'; text: string }
+  | { kind: 'draft'; text: string };
 
 export interface ChatState {
   sessionId: string | null;
@@ -403,6 +418,19 @@ export interface ChatState {
   awaitingApproval?: boolean;
   runningTaskId?: string;
   runPhase?: 'queued' | 'running';
+  runLabel?: string;
+  runSteps?: {
+    id: string;
+    label: string;
+    done?: boolean;
+    kind?: 'tool' | 'subagent' | 'turn' | 'text' | 'other';
+    toolName?: string;
+    detail?: string;
+    parentId?: string;
+  }[];
+  runAgents?: { id: string; name: string; status: 'running' | 'done' | 'error' }[];
+  runDraft?: string;
+  messageQueue?: string[];
   inquiry?: TaskInquiry;
   citations?: KbSearchHit[];
 }
@@ -423,7 +451,21 @@ export interface TaskView {
   progress?:
     | { kind: 'inquiry'; inquiry: TaskInquiry }
     | { kind: 'inquiry-answered'; inquiry: TaskInquiry; answer: { requestId: string; cancelled?: true; answers?: { id: string; selected: string[]; custom?: string }[] } }
-    | { kind: 'working'; label?: string };
+    | {
+        kind: 'working';
+        label?: string;
+        steps?: {
+          id: string;
+          label: string;
+          done?: boolean;
+          kind?: 'tool' | 'subagent' | 'turn' | 'text' | 'other';
+          toolName?: string;
+          detail?: string;
+          parentId?: string;
+        }[];
+        agents?: { id: string; name: string; status: 'running' | 'done' | 'error' }[];
+        draft?: string;
+      };
   createdAt?: string;
   finishedAt?: string;
 }

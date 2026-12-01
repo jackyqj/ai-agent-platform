@@ -1,5 +1,6 @@
 // 任务 API（19 工单）：服务身份触发 + 用户查询 + 管理面
-import { Body, Controller, Get, HttpException, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common'
+import { Body, Controller, Get, HttpException, HttpStatus, Param, Post, Req, Res, UseGuards } from '@nestjs/common'
+import type { FastifyReply } from 'fastify'
 import { AuthGuard } from '../common/auth.guard.js'
 import { PermissionGuard } from '../common/permission.guard.js'
 import { RequirePermission } from '../common/require-permission.decorator.js'
@@ -64,6 +65,66 @@ export class TasksController {
     const t = await this.tasks.get(id)
     if (!t || t.userId !== req.user.sub) throw new HttpException('task not found', HttpStatus.NOT_FOUND)
     return { task: t }
+  }
+
+  /**
+   * 任务进度 SSE：服务端跟进 tasks 行变化并推给商店（替代纯客户端轮询）。
+   * Worker 写 PG progress/status；本端短间隔读库，有变更就 data: 推送。
+   */
+  @Get('tasks/:id/events')
+  @UseGuards(AuthGuard)
+  async events(
+    @Req() req: { user: { sub: string }; raw?: { on: (event: string, cb: () => void) => void } },
+    @Res() res: FastifyReply,
+    @Param('id') id: string,
+  ) {
+    const first = await this.tasks.get(id)
+    if (!first || first.userId !== req.user.sub) throw new HttpException('task not found', HttpStatus.NOT_FOUND)
+
+    const raw = res.raw
+    raw.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    })
+
+    let closed = false
+    let last = ''
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const close = () => {
+      if (closed) return
+      closed = true
+      if (timer) clearTimeout(timer)
+      try { raw.end() } catch { /* already closed */ }
+    }
+    req.raw?.on('close', close)
+
+    const tick = async () => {
+      if (closed) return
+      try {
+        const task = await this.tasks.get(id)
+        if (!task || task.userId !== req.user.sub) {
+          raw.write(`event: error\ndata: ${JSON.stringify({ message: 'task not found' })}\n\n`)
+          close()
+          return
+        }
+        const payload = JSON.stringify({ task })
+        if (payload !== last) {
+          last = payload
+          raw.write(`data: ${payload}\n\n`)
+        }
+        if (task.status === 'done' || task.status === 'failed' || task.status === 'killed') {
+          close()
+          return
+        }
+      } catch {
+        close()
+        return
+      }
+      timer = setTimeout(() => { void tick() }, 350)
+    }
+    void tick()
   }
 
   /** 回答当前挂起的问询（归属人） */

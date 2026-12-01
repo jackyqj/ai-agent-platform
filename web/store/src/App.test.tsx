@@ -30,12 +30,18 @@ function fakeClient(overrides: Partial<Client> = {}): Client {
     listSessions: vi.fn(async () => ({ sessions: [] })),
     createSession: vi.fn(async () => ({ sessionId: 's1', routingSecret: 'secret-should-stay-hidden' })),
     getSession: vi.fn(async () => ({ id: 's1', status: 'active', agentPresetId: 'assistant' })),
+    getWorkspaceFile: vi.fn(async () => ({
+      file: { path: 'note.md', name: 'note.md', content: '# hi', bytes: 4, truncated: false },
+    })),
     closeSession: vi.fn(async () => ({ ok: true })),
     listTasks: vi.fn(async () => ({ tasks: [] })),
     submitTask: vi.fn(async () => ({ taskId: 't1', status: 'queued', awaitingApproval: false })),
     getTask: vi.fn(async () => ({
       task: { id: 't1', status: 'done', payload: { task: '你好' }, result: { finalResponse: '好的' } },
     })),
+    openTaskEvents: vi.fn(async function* () {
+      throw new Error('sse unavailable in tests');
+    }),
     answerTaskInquiry: vi.fn(async () => ({ task: { id: 't1', status: 'running' } })),
     proposeAgent: vi.fn(async () => ({ agent: { id: 'x', name: 'x', description: '' }, notice: 'ok' })),
     listScheduled: vi.fn(async () => ({ tasks: [] })),

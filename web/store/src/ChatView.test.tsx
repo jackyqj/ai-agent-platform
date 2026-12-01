@@ -21,6 +21,14 @@ function stateWithChat(chat: ChatState, extra: Partial<AppState> = {}): AppState
 const act = {
   closeChat: vi.fn(),
   deleteSession: vi.fn(),
+  notify: vi.fn(),
+  fetchWorkspaceFile: vi.fn(async () => ({
+    path: 'ai-agent-platform-design.md',
+    name: 'ai-agent-platform-design.md',
+    content: '# design\n',
+    bytes: 10,
+    truncated: false,
+  })),
   sendMessage: vi.fn(async () => undefined),
   answerInquiry: vi.fn(async () => undefined),
   cancelRun: vi.fn(async () => undefined),
@@ -38,11 +46,33 @@ describe('ChatView', () => {
       sending: true,
       messages: [{ role: 'user', text: '你好' }],
     })} />);
-    expect(screen.getByPlaceholderText('跟森米说点什么…').tagName).toBe('TEXTAREA');
-    expect(screen.getByRole('status')).toHaveTextContent('正在处理');
-    expect(screen.getByLabelText('本回合步骤')).toHaveTextContent('正在处理');
+    expect(screen.getByPlaceholderText('运行中也可输入，将排队发送…').tagName).toBe('TEXTAREA');
+    expect(screen.getByLabelText('运行进度')).toHaveTextContent('正在处理');
+    expect(screen.queryByLabelText('本回合步骤')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '停止' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '排队' })).toBeInTheDocument();
     expect(screen.queryByText('运行中')).not.toBeInTheDocument();
+  });
+
+  it('keeps run steps in a fixed activity dock instead of growing the transcript', () => {
+    render(<ChatView act={act} state={stateWithChat({
+      sessionId: 's1',
+      agentId: 'assistant',
+      error: null,
+      sending: true,
+      runPhase: 'running',
+      runLabel: '调用工具：wait_agent',
+      runSteps: [
+        { id: '1', label: '模型开始思考', done: true },
+        { id: '2', label: '子代理已启动：683c6cf5', done: true },
+        { id: '3', label: '调用工具：wait_agent' },
+      ],
+      messages: [{ role: 'user', text: '用两个 subagent' }],
+    })} />);
+    const dock = screen.getByLabelText('运行进度');
+    expect(dock).toHaveTextContent('模型开始思考');
+    expect(dock).toHaveTextContent('调用工具：wait_agent');
+    expect(screen.queryByLabelText('本回合步骤')).not.toBeInTheDocument();
   });
 
   it('puts a pending approval in the transcript, not the rail', async () => {
@@ -117,6 +147,23 @@ describe('ChatView', () => {
     expect(screen.queryByLabelText('对话侧栏')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '上下文' }));
     expect(screen.getByLabelText('对话侧栏')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '收起上下文' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '收起' })).toBeInTheDocument();
+  });
+
+  it('opens workspace file links in the rail instead of navigating', async () => {
+    const user = userEvent.setup();
+    const href =
+      '/Users/jac/sw_dir/ai-agent-platform/dsh-source/apps/task-worker/.sessions-worker/workspaces/s1/cwd/ai-agent-platform-design.md';
+    render(<ChatView act={act} state={stateWithChat({
+      sessionId: 's1',
+      agentId: 'assistant',
+      error: null,
+      messages: [{ role: 'assistant', text: `已生成 [设计文档](${href})` }],
+    })} />);
+    await user.click(screen.getByRole('button', { name: '设计文档' }));
+    expect(act.fetchWorkspaceFile).toHaveBeenCalledWith('s1', 'ai-agent-platform-design.md');
+    const panel = await screen.findByLabelText('工作区文件');
+    expect(panel).toHaveTextContent('ai-agent-platform-design.md');
+    expect(panel).toHaveTextContent('design');
   });
 });

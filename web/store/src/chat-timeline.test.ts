@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildChatTimeline, liveStripText } from './chat-timeline';
+import { buildChatTimeline, liveStripText, suggestionChips } from './chat-timeline';
 
 describe('buildChatTimeline', () => {
   it('keeps user and assistant bubbles', () => {
@@ -9,18 +9,29 @@ describe('buildChatTimeline', () => {
         { role: 'assistant', text: '可以。' },
       ],
     })).toEqual([
-      { kind: 'user', text: '画一张图' },
-      { kind: 'assistant', text: '可以。' },
+      { kind: 'user', text: '画一张图', messageIndex: 0 },
+      { kind: 'assistant', text: '可以。', streaming: undefined, runSummary: undefined, messageIndex: 1 },
     ]);
   });
 
-  it('turns a sending turn into an in-thread status step', () => {
+  it('keeps running progress out of the transcript (activity dock owns it)', () => {
     expect(buildChatTimeline({
       messages: [{ role: 'user', text: '你好' }],
       sending: true,
     })).toEqual([
-      { kind: 'user', text: '你好' },
-      { kind: 'status', phase: 'running', label: '正在处理' },
+      { kind: 'user', text: '你好', messageIndex: 0 },
+    ]);
+  });
+
+  it('projects streaming draft into the transcript', () => {
+    expect(buildChatTimeline({
+      messages: [{ role: 'user', text: '证明' }],
+      sending: true,
+      runPhase: 'running',
+      runDraft: '勾股定理…',
+    })).toEqual([
+      { kind: 'user', text: '证明', messageIndex: 0 },
+      { kind: 'draft', text: '勾股定理…' },
     ]);
   });
 
@@ -30,7 +41,7 @@ describe('buildChatTimeline', () => {
       sending: true,
       runPhase: 'queued',
     })).toEqual([
-      { kind: 'user', text: '你好' },
+      { kind: 'user', text: '你好', messageIndex: 0 },
       { kind: 'status', phase: 'queued', label: '排队中' },
     ]);
   });
@@ -46,7 +57,7 @@ describe('buildChatTimeline', () => {
       awaitingApproval: true,
       pendingApprovals: [{ id: 'ap1', requesterUserId: 'u', action: 'query_readonly', level: 'manager', status: 'pending' }],
     })).toEqual([
-      { kind: 'user', text: '查库' },
+      { kind: 'user', text: '查库', messageIndex: 0 },
       { kind: 'approval', approvalId: 'ap1', action: 'query_readonly', level: 'manager', status: 'pending' },
     ]);
   });
@@ -58,7 +69,7 @@ describe('buildChatTimeline', () => {
       awaitingApproval: true,
       pendingApprovals: [],
     })).toEqual([
-      { kind: 'user', text: '查库' },
+      { kind: 'user', text: '查库', messageIndex: 0 },
       { kind: 'status', phase: 'queued', label: '等待审批' },
     ]);
   });
@@ -77,7 +88,7 @@ describe('buildChatTimeline', () => {
         }],
       },
     })).toEqual([
-      { kind: 'user', text: '画架构' },
+      { kind: 'user', text: '画架构', messageIndex: 0 },
       {
         kind: 'inquiry',
         requestId: 'rq1',
@@ -99,6 +110,14 @@ describe('liveStripText', () => {
     expect(liveStripText({ sending: true, pendingCount: 1 })).toBe('等待审批');
     expect(liveStripText({ sending: true, runPhase: 'queued' })).toBe('排队中');
     expect(liveStripText({ sending: true })).toBe('正在处理');
+    expect(liveStripText({ sending: true, runLabel: '子代理已启动：证明' })).toBe('子代理已启动：证明');
+    expect(liveStripText({ sending: true, queueCount: 2 })).toBe('正在处理 · 已排队 2 条');
     expect(liveStripText({})).toBe('就绪');
+  });
+});
+
+describe('suggestionChips', () => {
+  it('returns short starter prompts', () => {
+    expect(suggestionChips('通用助手').length).toBeGreaterThan(0);
   });
 });

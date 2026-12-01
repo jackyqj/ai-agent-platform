@@ -17,6 +17,7 @@ import { assertHostFlockAddon } from './flock-addon.js'
 import { firstNonEmpty, officialModelOf, pickRuntimeRoute } from './runtime-route.js'
 import { promptOnSessionUntilQuiet } from './session-open.js'
 import { inquiryFromRequest, waitForInquiryAnswer, type TaskProgress } from './inquiry.js'
+import { ProgressTracker } from './task-progress.js'
 import { loadPlatformEnv } from './platform-env.js'
 import { ensureSdkProfilePlugins, workerDshHome } from './profile-plugins.js'
 
@@ -221,7 +222,7 @@ async function runWithCancel(
             signal: context.signal,
           })
         } finally {
-          await patchTask(taskId, { progress: { kind: 'working' } }).catch(() => undefined)
+          await patchTask(taskId, { progress: { kind: 'working', label: '继续处理', steps: [] } }).catch(() => undefined)
         }
       },
       env: {
@@ -252,17 +253,33 @@ async function runWithCancel(
     )
     // run() returns at the first parent idle; session/wait then collects subagent
     // settlement + the parent's summary turn before we mark the CP task done.
-    const result = await Promise.race([
-      promptOnSessionUntilQuiet(
-        sessionHarness,
-        sessionId,
-        taskText,
-        (id) => sessionHarness.session(id).setWorkingDirectory(workspace),
-      ),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(Object.assign(new Error('task timeout'), { code: 'TIMEOUT' })), cfg.timeoutMs),
-      ),
-    ])
+    const progress = new ProgressTracker(
+      (next) => {
+        void patchTask(taskId, { progress: next }).catch(() => undefined)
+      },
+      400,
+      24,
+      sessionId,
+    )
+    await patchTask(taskId, { progress: { kind: 'working', label: '正在处理', steps: [] } }).catch(() => undefined)
+    let result: RunResult
+    try {
+      result = await Promise.race([
+        promptOnSessionUntilQuiet(
+          sessionHarness,
+          sessionId,
+          taskText,
+          (id) => sessionHarness.session(id).setWorkingDirectory(workspace),
+          (n) => progress.observe(n),
+        ),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(Object.assign(new Error('task timeout'), { code: 'TIMEOUT' })), cfg.timeoutMs),
+        ),
+      ])
+    } finally {
+      progress.flush()
+      progress.dispose()
+    }
     const t = await getTask(taskId)
     if (t?.status === 'killed') {
       // 运行期间被取消：结果丢弃，状态保持 killed

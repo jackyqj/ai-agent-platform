@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createClient, type Client } from './store-client';
 import { extractCitations, mergeCitations } from './chat-extract';
-import { buildSessionTitles, extractQuestionHint, formatSessionTitle, isQuotaError, tasksToMessages, waitForTaskResult } from './chat-utils';
+import { buildSessionTitles, extractQuestionHint, formatSessionTitle, isQuotaError, tasksToMessages } from './chat-utils';
+import { waitForTaskUpdates } from './task-events';
 import { canKbManage, canSkillManage, isFullAdmin, validateKbFile } from './kb-utils';
 import type { AdminPane, AgentSpec, AppState, ChatMessage, GraphComposeState, GraphNode, GraphSpec, KbVisibility, Me, Route, TaskView } from './types';
 import { localToIso } from './util';
@@ -129,6 +130,9 @@ export interface Actions {
   openChat(sessionId: string, agentId: string): Promise<void>;
   closeChat(): void;
   deleteSession(sessionId: string): Promise<void>;
+  fetchWorkspaceFile(sessionId: string, path: string): Promise<{
+    path: string; name: string; content: string; bytes: number; truncated: boolean;
+  }>;
   sendMessage(agentId: string, text: string): Promise<void>;
   answerInquiry(body: { cancelled?: boolean; answers?: { id: string; selected: string[]; custom?: string }[] }): Promise<void>;
   cancelRun(): Promise<void>;
@@ -557,10 +561,38 @@ export function useApp(clientOverride?: Client): { state: AppState; act: Actions
     }
   }
 
+  async function fetchWorkspaceFile(sessionId: string, path: string) {
+    const r = await client.getWorkspaceFile(sessionId, path);
+    return r.file;
+  }
+
   async function sendMessage(agentId: string, text: string): Promise<void> {
+    const chat = state.chat;
+    if (!chat || chat.agentId !== agentId) return;
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
+    // Running (incl. inquiry): enqueue for after the current turn.
+    if (chat.sending) {
+      appendChatMessages(agentId, [{ role: 'user', text: trimmed }]);
+      setState((prev) => {
+        if (!prev.chat || prev.chat.agentId !== agentId) return prev;
+        return {
+          ...prev,
+          chat: { ...prev.chat, messageQueue: [...(prev.chat.messageQueue ?? []), trimmed] },
+        };
+      });
+      notify('已加入发送队列');
+      return;
+    }
+
+    await runTurn(agentId, trimmed, { showUser: true });
+  }
+
+  async function runTurn(agentId: string, text: string, opts?: { showUser?: boolean }): Promise<void> {
     const sessionId = state.chat?.sessionId;
     const isFirstQuestion = !(state.chat?.messages ?? []).some((m) => m.role === 'user');
-    appendChatMessages(agentId, [{ role: 'user', text }]);
+    if (opts?.showUser !== false) appendChatMessages(agentId, [{ role: 'user', text }]);
     if (sessionId && isFirstQuestion) {
       const agentName = state.agents.find((a) => a.id === agentId)?.name ?? agentId;
       const hint = extractQuestionHint(text);
@@ -574,7 +606,22 @@ export function useApp(clientOverride?: Client): { state: AppState; act: Actions
     runAbort.current?.abort();
     const ac = new AbortController();
     runAbort.current = ac;
-    patchChat(agentId, { sending: true, runningTaskId: undefined, awaitingApproval: false, inquiry: undefined, runPhase: undefined });
+    let lastWorking: {
+      label?: string;
+      steps?: NonNullable<AppState['chat']>['runSteps'];
+      agents?: NonNullable<AppState['chat']>['runAgents'];
+    } | undefined;
+    patchChat(agentId, {
+      sending: true,
+      runningTaskId: undefined,
+      awaitingApproval: false,
+      inquiry: undefined,
+      runPhase: undefined,
+      runLabel: '正在处理',
+      runSteps: [],
+      runAgents: [],
+      runDraft: undefined,
+    });
     const agent = state.agents.find((a) => a.id === agentId);
     if (agent?.knowledge) {
       void client.searchKb(text, 5).then((r) => {
@@ -585,19 +632,40 @@ export function useApp(clientOverride?: Client): { state: AppState; act: Actions
       const r = await client.submitTask(agentId, text, sessionId ?? undefined);
       patchChat(agentId, { runningTaskId: r.taskId, awaitingApproval: !!r.awaitingApproval });
       if (r.awaitingApproval) await loadMyApprovals().catch(() => undefined);
-      const outcome = await waitForTaskResult((id) => client.getTask(id), r.taskId, {
+      const onProgress = (task: TaskView) => {
+        const inquiry = task.progress?.kind === 'inquiry' ? task.progress.inquiry : undefined;
+        const runPhase = task.status === 'queued' ? 'queued' : task.status === 'running' ? 'running' : undefined;
+        const working = task.progress?.kind === 'working' ? task.progress : undefined;
+        if (working) {
+          lastWorking = { label: working.label, steps: working.steps, agents: working.agents };
+        }
+        patchChat(agentId, {
+          inquiry,
+          runPhase,
+          runLabel: working?.label || (runPhase === 'queued' ? '排队中' : '正在处理'),
+          runSteps: working?.steps,
+          runAgents: working?.agents,
+          runDraft: working?.draft,
+        });
+      };
+      const outcome = await waitForTaskUpdates(r.taskId, {
+        getTask: (id) => client.getTask(id),
+        openEvents: (id, signal) => client.openTaskEvents(id, signal),
         maxAttempts: 180,
-        intervalMs: 1500,
+        intervalMs: 800,
         signal: ac.signal,
-        onProgress: (task) => {
-          const inquiry = task.progress?.kind === 'inquiry' ? task.progress.inquiry : undefined;
-          const runPhase = task.status === 'queued' ? 'queued' : task.status === 'running' ? 'running' : undefined;
-          patchChat(agentId, { inquiry, runPhase });
-        },
+        onProgress,
       });
+      const summary = lastWorking && (lastWorking.steps?.length || lastWorking.agents?.length)
+        ? {
+            label: lastWorking.label || '本回合',
+            steps: lastWorking.steps ?? [],
+            agents: lastWorking.agents,
+          }
+        : undefined;
       switch (outcome.kind) {
         case 'done':
-          appendChatMessages(agentId, [{ role: 'assistant', text: outcome.text }]);
+          appendChatMessages(agentId, [{ role: 'assistant', text: outcome.text, runSummary: summary }]);
           patchChat(agentId, {
             citations: mergeCitations(
               state.chat?.citations ?? [],
@@ -606,10 +674,10 @@ export function useApp(clientOverride?: Client): { state: AppState; act: Actions
           });
           break;
         case 'failed':
-          appendChatMessages(agentId, [{ role: 'assistant', text: outcome.text }]);
+          appendChatMessages(agentId, [{ role: 'assistant', text: outcome.text, runSummary: summary }]);
           break;
         case 'cancelled':
-          appendChatMessages(agentId, [{ role: 'assistant', text: '已停止这一轮。' }]);
+          appendChatMessages(agentId, [{ role: 'assistant', text: '已停止这一轮。', runSummary: summary }]);
           break;
         case 'timeout':
           appendChatMessages(agentId, [{
@@ -617,6 +685,7 @@ export function useApp(clientOverride?: Client): { state: AppState; act: Actions
             text: r.awaitingApproval
               ? '仍在等待审批或执行。刷新对话或稍后再看结果。'
               : '仍在执行。刷新对话或稍后再看结果。',
+            runSummary: summary,
           }]);
           break;
         default: {
@@ -628,7 +697,6 @@ export function useApp(clientOverride?: Client): { state: AppState; act: Actions
       void client.myQuota().then((quota) => setState((prev) => ({ ...prev, quota }))).catch(() => undefined);
     } catch (e) {
       const message = (e as Error).message;
-      // 限额等未真正发出的提问：从 transcript 撤回，改为 toast，避免留下「我 / 执行中」残影。
       if (isQuotaError(message)) {
         setState((prev) => {
           if (!prev.chat || prev.chat.agentId !== agentId) return prev;
@@ -643,7 +711,31 @@ export function useApp(clientOverride?: Client): { state: AppState; act: Actions
       }
     } finally {
       if (runAbort.current === ac) runAbort.current = null;
-      patchChat(agentId, { sending: false, runningTaskId: undefined, awaitingApproval: false, inquiry: undefined, runPhase: undefined });
+      let nextQueued: string | undefined;
+      setState((prev) => {
+        if (!prev.chat || prev.chat.agentId !== agentId) return prev;
+        const queue = [...(prev.chat.messageQueue ?? [])];
+        nextQueued = queue.shift();
+        return {
+          ...prev,
+          chat: {
+            ...prev.chat,
+            sending: false,
+            runningTaskId: undefined,
+            awaitingApproval: false,
+            inquiry: undefined,
+            runPhase: undefined,
+            runLabel: undefined,
+            runSteps: undefined,
+            runAgents: undefined,
+            runDraft: undefined,
+            messageQueue: queue,
+          },
+        };
+      });
+      if (nextQueued && !ac.signal.aborted) {
+        void runTurn(agentId, nextQueued, { showUser: false });
+      }
     }
   }
 
@@ -665,11 +757,25 @@ export function useApp(clientOverride?: Client): { state: AppState; act: Actions
     const taskId = chat?.runningTaskId;
     runAbort.current?.abort();
     if (!taskId) {
-      if (chat) patchChat(chat.agentId, { sending: false, runningTaskId: undefined, awaitingApproval: false, inquiry: undefined, runPhase: undefined });
+      if (chat) {
+        patchChat(chat.agentId, {
+          sending: false,
+          runningTaskId: undefined,
+          awaitingApproval: false,
+          inquiry: undefined,
+          runPhase: undefined,
+          runLabel: undefined,
+          runSteps: undefined,
+          runAgents: undefined,
+          runDraft: undefined,
+          messageQueue: [],
+        });
+      }
       return;
     }
     try {
       await client.cancelTask(taskId);
+      patchChat(chat!.agentId, { messageQueue: [] });
       notify('已请求停止');
     } catch (e) {
       notify('停止失败：' + (e as Error).message, true);
@@ -1785,7 +1891,7 @@ export function useApp(clientOverride?: Client): { state: AppState; act: Actions
   }
 
   const act: Actions = {
-    update, notify, login, logout, loadStore, loadAdminData, loadKbAdminData, startChat, openChat, closeChat, deleteSession, sendMessage, answerInquiry, cancelRun, toggleFavorite, searchEmployeeKb, loadEmployeeKb, propose,
+    update, notify, login, logout, loadStore, loadAdminData, loadKbAdminData, startChat, openChat, closeChat, deleteSession, fetchWorkspaceFile, sendMessage, answerInquiry, cancelRun, toggleFavorite, searchEmployeeKb, loadEmployeeKb, propose,
     decide, toggleAgent, enableImEntrance, disableImEntrance, createAgent, removeAgent, setQuota, resolveQuotaAlert, loadScheduled, setSchedForm, createScheduled, runScheduled, setScheduledStatus, removeScheduled, loadSchedRuns, loadMyApprovals, cancelApproval, setRoleForm, upsertRole, removeRole, setAgentChain, focusUser, editUser, saveUser, setStatus,
     loadSessions, clearSessionFilter, openSession, stopInstance, reapIdle,
     saveOverlay, clearOverlay, loadAudit,

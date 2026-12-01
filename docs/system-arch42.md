@@ -51,7 +51,7 @@
 - 不做模型训练/微调
 - 不做对外多租户 SaaS
 - 不改造 DSH 为多用户内核
-- 员工路径不做 SSE/流式 token UI；对话 transcript 由 `tasks` 拼装
+- 员工路径：商店经 `GET /api/tasks/:id/events` 收 `tasks.progress`（含步骤/子代理/`draft`）；token 级打字机仍受 DSH SDK 通知边界限制（仅步骤落盘后的 `draft`，非 `text-delta` 实时帧）。transcript 终态由 `tasks.result` 拼装
 - 本轮不提供 developer「工作室」入口（Web 实例编排保留，不由 `POST /sessions` 触发）
 
 ---
@@ -320,6 +320,8 @@ Vite + React 单页。路由靠 hash：`store` / `chats` / `chat` / `approvals` 
 
 `startChat`：按 preset 复用未关闭会话；创建失败文案为「会话创建失败，请稍后重试」（不再提实例）。
 
+对话里的工作区文件路径（绝对路径或 `…/workspaces/<sessionId>/cwd/…`）由商店拦截，经 `GET /api/sessions/:id/workspace/file?path=` 读取 Worker 沙箱内文本；Markdown 在侧栏用富预览（GFM / Mermaid / KaTeX / 代码高亮 / 目录跳转），可最大化阅读，不再把宿主路径当成 Vite 相对 URL 跳转。
+
 ### 5.4 任务 Worker 与 DSH 运行时
 
 独立进程 `dsh-source/apps/task-worker/src/worker.ts`：
@@ -419,17 +421,22 @@ sequenceDiagram
     opt 问询
       DSH->>W: user-question/ask
       W->>PG: progress inquiry
-      UI->>CP: GET /api/tasks/:id
+      UI->>CP: GET /api/tasks/:id/events (SSE)
       U->>UI: 问询卡作答
       UI->>CP: POST /api/tasks/:id/inquiry
       W->>DSH: answers
     end
+    loop 运行中
+      DSH-->>W: session/tool/subagent 通知
+      W->>PG: progress working(label/steps/agents/draft)
+      UI->>CP: SSE /tasks/:id/events（失败则轮询 GET）
+      CP-->>UI: 进度与流式 draft
+    end
     DSH->>GW: chat/completions
     DSH->>MCP: 工具调用
-    DSH-->>W: RunResult
+    DSH-->>W: RunResult（含 session/wait 结算）
     W->>PG: status=done, result
-    UI->>CP: 轮询 GET /api/tasks
-    CP-->>UI: transcript
+    CP-->>UI: 终态帧 / 最后一轮 GET
   end
 ```
 
@@ -833,6 +840,9 @@ DSH 不变量：进模型的内容必须能从 session log 重建。平台商店
 | GET/POST/DELETE | `/me/favorites` | 员工收藏 |
 | POST/GET | `/sessions` | 逻辑会话 |
 | POST | `/tasks` | 商店发消息 |
+| GET | `/tasks/:id` | 任务详情（含 progress） |
+| GET | `/tasks/:id/events` | 任务进度 SSE（working draft/steps；终态结束） |
+| POST | `/tasks/:id/inquiry` | 回答挂起问询 |
 | POST | `/tasks/:id/cancel` | 中断运行中任务 |
 | POST | `/service/trigger` | API Key 触发 |
 | GET | `/agents` `/graphs` `/skills` `/agent-scenes` | 目录（Agent 含 scene/tags/avatar） |
